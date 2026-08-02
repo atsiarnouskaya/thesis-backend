@@ -1,5 +1,6 @@
 package com.thesis.fridge.auth.controller;
 
+import com.thesis.fridge.auth.entities.User;
 import com.thesis.fridge.auth.dtos.AuthRequest;
 import com.thesis.fridge.auth.dtos.RegisterRequest;
 import com.thesis.fridge.auth.service.JwtService;
@@ -41,7 +42,8 @@ public class UserController {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
             }
 
-            return ResponseEntity.ok(jwtService.generateToken(authRequest.email()));
+            User user = service.requireByEmail(authRequest.email());
+            return ResponseEntity.ok(jwtService.generateToken(user));
         } catch (BadCredentialsException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
         }

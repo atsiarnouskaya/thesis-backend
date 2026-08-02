@@ -1,5 +1,6 @@
 package com.thesis.fridge.auth.service;
 
+import com.thesis.fridge.auth.entities.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -17,16 +18,21 @@ public class JwtService {
     private static final String SECRET = "5367566859703373367639792F423F452848284D6251655468576D5A71347437";
     private static final long expiryMs = 3600000000L;
 
-    public String generateToken(String email) { // Use email as username
-        return createToken(email);
+    public String generateToken(User user) {
+        return createToken(user.getEmail(), user.getUsername());
     }
 
-    private String createToken(String email) {
+    public String generateToken(String email, String displayUsername) {
+        return createToken(email, displayUsername);
+    }
+
+    private String createToken(String email, String username) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expiryMs);
         return Jwts.builder()
                 .subject(email)
                 .claim("email", email)
+                .claim("username", username)
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(getSignKey())
@@ -38,8 +44,17 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
+    public String extractEmail(String token) {
+        return extractClaim(token, Claims::getSubject);
+    }
+
+    /** Subject / login identifier (email). Used by Spring Security and {@link #validateToken}. */
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
+    }
+
+    public String extractDisplayUsername(String token) {
+        return extractClaim(token, claims -> claims.get("username", String.class));
     }
 
     public Date extractExpiration(String token) {

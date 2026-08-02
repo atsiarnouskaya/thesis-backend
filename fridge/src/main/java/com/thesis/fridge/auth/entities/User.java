@@ -33,6 +33,9 @@ public class User {
     @CreationTimestamp
     private Instant createdAt;
 
+    @Column(name="profile_picture")
+    private String profilePictureName;
+
     public User(String username, String email, String password, Role role) {
         this.username = username;
         this.email = email;

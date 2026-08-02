@@ -1,6 +1,7 @@
 package com.thesis.fridge.auth.service;
 
 import com.thesis.fridge.auth.entities.User;
+import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,18 +13,25 @@ import java.util.stream.Stream;
 
 public class UserInfoDetails implements UserDetails {
 
-    private final String username;
+    private final String loginEmail;
+    @Getter
+    private final String displayName;
+    @Getter
     private final String email;
     private final String password;
     private final List<SimpleGrantedAuthority> authorities;
+    @Getter
+    private final String profilePicture;
 
     public UserInfoDetails(User user) {
-        this.username = user.getEmail(); // Use email as username
+        this.loginEmail = user.getEmail();
+        this.displayName = user.getUsername();
         this.password = user.getPassword();
         this.email = user.getEmail();
         this.authorities = Stream.of(user.getRole().getRole().name())
                 .map(SimpleGrantedAuthority::new)
                 .toList();
+        this.profilePicture = user.getProfilePictureName();
     }
 
     @Override
@@ -38,7 +46,7 @@ public class UserInfoDetails implements UserDetails {
 
     @Override
     public String getUsername() {
-        return username;
+        return loginEmail;
     }
 
     @Override

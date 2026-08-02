@@ -34,6 +34,10 @@ public class UserService implements UserDetailsService {
         return new UserInfoDetails(user);
     }
 
+    public User requireByEmail(String email) {
+        return repository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
+    }
 
     public Boolean register(RegisterRequest registerRequest) {
         Optional<User> userOptional = repository.findByEmail(registerRequest.email());

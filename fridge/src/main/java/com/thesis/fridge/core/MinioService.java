@@ -3,6 +3,7 @@ package com.thesis.fridge.core;
 import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -26,13 +27,13 @@ public class MinioService {
                     .endpoint("http://127.0.0.1:9000")
                     .build();
             ByteArrayInputStream bais =  new ByteArrayInputStream(fileContent);
-            Object response = minioClient.putObject(
-                    PutObjectArgs.builder()
-                            .bucket(bucketName)
-                            .object(fileName)
-                            .stream(bais, fileContent.length, -1)
-                            .contentType("image/jpeg")
-                            .build()
+            minioClient.putObject(
+                PutObjectArgs.builder()
+                        .bucket(bucketName)
+                        .object(fileName)
+                        .stream(bais, fileContent.length, -1)
+                        .contentType("image/jpeg")
+                        .build()
             );
             return obtainFile(fileName, bucketName);
         } catch (Exception e) {
@@ -59,6 +60,24 @@ public class MinioService {
         } catch (Exception e) {
             e.printStackTrace();
             return null;
+        }
+    }
+
+    public void deleteFile(String fileName, String bucketName) {
+        try {
+            MinioClient minioClient = MinioClient.builder()
+                    .credentials(accessKey, secretKey)
+                    .endpoint("http://127.0.0.1:9000")
+                    .build();
+
+            minioClient.removeObject(
+                    RemoveObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(fileName)
+                            .build()
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }
