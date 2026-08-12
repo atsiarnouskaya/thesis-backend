@@ -3,7 +3,6 @@ package com.thesis.fridge.household.controller;
 import com.thesis.fridge.auth.service.UserInfoDetails;
 import com.thesis.fridge.household.dtos.*;
 import com.thesis.fridge.household.service.HouseholdService;
-import com.thesis.fridge.household.service.InvitationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,7 +18,6 @@ import java.util.UUID;
 @RequestMapping("/household")
 public class HouseholdController {
     private final HouseholdService householdService;
-    private final InvitationService invitationService;
 
     @GetMapping("")
     public ResponseEntity <List<HouseholdResponse>> getAllUserHouseholdsByUserRole() {
@@ -67,8 +65,15 @@ public class HouseholdController {
         return ResponseEntity.ok(householdService.getMembers(id));
     }
 
+    @PatchMapping("/{id}")
+    public ResponseEntity<HouseholdResponse> update(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateHouseholdRequest request) {
+        return ResponseEntity.ok(householdService.update(id, request));
+    }
+
     @PostMapping("/regenerate-invitation/{id}")
     public ResponseEntity<InvitationResponse> regenerateInvitation(@PathVariable UUID id) {
-        return ResponseEntity.ok(invitationService.regenerateInviteCode(id));
+        return ResponseEntity.ok(householdService.regenerateInvitation(id));
     }
 }

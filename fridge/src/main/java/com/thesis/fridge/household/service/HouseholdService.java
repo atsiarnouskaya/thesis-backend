@@ -47,7 +47,8 @@ public class HouseholdService {
     public HouseholdResponse create(CreateHouseholdRequest request) {
         UUID userId = securityUtils.getCurrentUserId();
         Household household = Household.builder()
-                .name(request.name())
+                .name(request.name().trim())
+                .description(normalizeDescription(request.description()))
                 .build();
         household.setInvitation(invitationService.createNewInvitation());
         householdRepository.save(household);
@@ -57,6 +58,22 @@ public class HouseholdService {
                 .role(MemberRole.OWNER)
                 .build());
         return toResponse(household, MemberRole.OWNER);
+    }
+
+    @Transactional
+    public HouseholdResponse update(UUID householdId, UpdateHouseholdRequest request) {
+        assertOwner(householdId);
+        Household household = householdRepository.findById(householdId)
+                .orElseThrow(() -> new ApiException("No household found", HttpStatus.NOT_FOUND));
+        household.setName(request.name().trim());
+        household.setDescription(normalizeDescription(request.description()));
+        householdRepository.save(household);
+        return toResponse(household, MemberRole.OWNER);
+    }
+
+    public InvitationResponse regenerateInvitation(UUID householdId) {
+        assertOwner(householdId);
+        return invitationService.regenerateInviteCode(householdId);
     }
 
     @Transactional
@@ -225,9 +242,18 @@ public class HouseholdService {
         return new HouseholdResponse(
                 household.getId(),
                 household.getName(),
+                household.getDescription(),
                 invitationResponse,
                 role,
                 household.getCreatedAt());
+    }
+
+    private String normalizeDescription(String description) {
+        if (description == null) {
+            return null;
+        }
+        String trimmed = description.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
 
