@@ -1,0 +1,9 @@
+package com.thesis.fridge.household.dtos;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record CreateHouseholdRequest(
+        @NotBlank @Size(max = 255) String name
+) {
+}

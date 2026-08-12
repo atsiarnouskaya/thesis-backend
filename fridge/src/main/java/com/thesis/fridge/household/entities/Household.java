@@ -23,8 +23,8 @@ public class Household {
     @Column(nullable = false)
     private String name;
 
-    @Column(name = "invite_code", nullable = false, unique = true)
-    private String inviteCode;
+    @OneToOne(cascade = CascadeType.ALL)
+    private Invitation invitation;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp

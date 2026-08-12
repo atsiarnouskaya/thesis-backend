@@ -9,10 +9,12 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 public class UserInfoDetails implements UserDetails {
-
+    @Getter
+    private final UUID id;
     private final String loginEmail;
     @Getter
     private final String displayName;
@@ -24,6 +26,7 @@ public class UserInfoDetails implements UserDetails {
     private final String profilePicture;
 
     public UserInfoDetails(User user) {
+        this.id = user.getId();
         this.loginEmail = user.getEmail();
         this.displayName = user.getUsername();
         this.password = user.getPassword();
