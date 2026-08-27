@@ -1,5 +1,6 @@
 package com.thesis.fridge.ingredient.controller;
 
+import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
 import com.thesis.fridge.ingredient.dto.CreateIngredientRequest;
 import com.thesis.fridge.ingredient.dto.IngredientResponse;
 import com.thesis.fridge.ingredient.dto.UpdateIngredientRequest;
@@ -7,8 +8,10 @@ import com.thesis.fridge.ingredient.service.IngredientService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -25,6 +28,20 @@ public class IngredientController {
         return ResponseEntity.ok(ingredientService.list(householdId));
     }
 
+    @GetMapping("/barcode/{barcode}")
+    public ResponseEntity<BarcodeProductResponse> lookupByBarcode(
+            @PathVariable UUID householdId,
+            @PathVariable String barcode) {
+        return ResponseEntity.ok(ingredientService.lookupByBarcode(householdId, barcode));
+    }
+
+    @PostMapping(value = "/barcode/scan", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<BarcodeProductResponse> scanBarcodeFromImage(
+            @PathVariable UUID householdId,
+            @RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(ingredientService.scanBarcodeFromImage(householdId, file));
+    }
+
     @GetMapping("/{ingredientId}")
     public ResponseEntity<IngredientResponse> get(
             @PathVariable UUID householdId,
@@ -32,18 +49,18 @@ public class IngredientController {
         return ResponseEntity.ok(ingredientService.get(householdId, ingredientId));
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<IngredientResponse> create(
             @PathVariable UUID householdId,
-            @Valid @RequestBody CreateIngredientRequest request) {
+            @Valid @ModelAttribute CreateIngredientRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ingredientService.create(householdId, request));
     }
 
-    @PutMapping("/{ingredientId}")
+    @PutMapping(value = "/{ingredientId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<IngredientResponse> update(
             @PathVariable UUID householdId,
             @PathVariable UUID ingredientId,
-            @Valid @RequestBody UpdateIngredientRequest request) {
+            @Valid @ModelAttribute UpdateIngredientRequest request) {
         return ResponseEntity.ok(ingredientService.update(householdId, ingredientId, request));
     }
 

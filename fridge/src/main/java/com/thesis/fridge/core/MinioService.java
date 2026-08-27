@@ -4,8 +4,10 @@ import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
+import io.minio.errors.ErrorResponseException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
@@ -37,12 +39,11 @@ public class MinioService {
             );
             return obtainFile(fileName, bucketName);
         } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+            throw  new ApiException(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    public byte[] obtainFile(String fileName, String bucketName) {
+    public byte[] obtainFile(String fileName, String bucketName) throws ErrorResponseException {
         try {
             MinioClient minioClient = MinioClient.builder()
                     .credentials("admin", "password123")
@@ -57,9 +58,10 @@ public class MinioService {
             );
 
             return inputStream.readAllBytes();
+        } catch (ErrorResponseException errorResponseException) {
+            throw errorResponseException;
         } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+            throw new ApiException(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -77,7 +79,7 @@ public class MinioService {
                             .build()
             );
         } catch (Exception e) {
-            e.printStackTrace();
+            throw  new ApiException(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 }
