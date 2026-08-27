@@ -12,6 +12,7 @@ public record IngredientResponse(
         LocalDate expiresAt,
         String notes,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        byte[] ingredientPicture
 ) {
 }

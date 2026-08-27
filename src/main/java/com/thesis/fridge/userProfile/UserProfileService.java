@@ -5,6 +5,7 @@ import com.thesis.fridge.auth.repository.UserInfoRepository;
 import com.thesis.fridge.auth.service.JwtService;
 import com.thesis.fridge.auth.service.UserInfoDetails;
 import com.thesis.fridge.core.MinioService;
+import io.minio.errors.ErrorResponseException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,7 +23,7 @@ public class UserProfileService {
     @Value("${spring.application.s3_user_bucket_name}")
     private String bucketName;
 
-    public UserProfileResponseDto getCurrentUser(UserInfoDetails user) {
+    public UserProfileResponseDto getCurrentUser(UserInfoDetails user) throws ErrorResponseException {
         byte[] profilePicture = user.getProfilePicture() != null ? minioService.obtainFile(user.getProfilePicture(), bucketName) : null;
         return new UserProfileResponseDto(user.getDisplayName(), user.getEmail(), profilePicture);
     }

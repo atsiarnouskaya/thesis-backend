@@ -1,17 +1,25 @@
 package com.thesis.fridge.ingredient.service;
 
+import com.thesis.fridge.barcode.BarcodeImageDecoder;
 import com.thesis.fridge.core.ApiException;
+import com.thesis.fridge.core.MinioService;
 import com.thesis.fridge.household.service.HouseholdService;
+import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
 import com.thesis.fridge.ingredient.dto.CreateIngredientRequest;
 import com.thesis.fridge.ingredient.dto.IngredientResponse;
 import com.thesis.fridge.ingredient.dto.UpdateIngredientRequest;
 import com.thesis.fridge.ingredient.entity.Ingredient;
 import com.thesis.fridge.ingredient.repository.IngredientRepository;
+import com.thesis.fridge.openfoodfacts.OpenFoodFactsService;
+import io.minio.errors.ErrorResponseException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,6 +29,34 @@ public class IngredientService {
 
     private final IngredientRepository ingredientRepository;
     private final HouseholdService householdService;
+    private final OpenFoodFactsService openFoodFactsService;
+    private final BarcodeImageDecoder barcodeImageDecoder;
+    private final MinioService minioService;
+
+    @Value("${spring.application.s3_user_bucket_name}")
+    private String bucketName;
+
+    public BarcodeProductResponse lookupByBarcode(UUID householdId, String barcode) {
+        householdService.assertMembership(householdId);
+        return openFoodFactsService.lookupByBarcode(barcode);
+    }
+
+    public BarcodeProductResponse scanBarcodeFromImage(UUID householdId, MultipartFile file) {
+        householdService.assertMembership(householdId);
+        if (file == null || file.isEmpty()) {
+            throw new ApiException("Photo file is required", HttpStatus.BAD_REQUEST);
+        }
+
+        byte[] imageBytes;
+        try {
+            imageBytes = file.getBytes();
+        } catch (IOException ex) {
+            throw new ApiException("Could not read image file", HttpStatus.BAD_REQUEST);
+        }
+
+        String barcode = barcodeImageDecoder.decode(imageBytes);
+        return openFoodFactsService.lookupByBarcode(barcode);
+    }
 
     public List<IngredientResponse> list(UUID householdId) {
         householdService.assertMembership(householdId);
@@ -38,6 +74,12 @@ public class IngredientService {
     public IngredientResponse create(UUID householdId, CreateIngredientRequest request) {
         householdService.assertMembership(householdId);
         validateDates(request.purchasedAt(), request.expiresAt());
+        MultipartFile image = request.image();
+        String pictureFilename = null;
+        if (image != null && !image.isEmpty()) {
+            uploadIngredientImage(image);
+            pictureFilename = image.getOriginalFilename();
+        }
 
         Ingredient ingredient = Ingredient.builder()
                 .householdId(householdId)
@@ -45,6 +87,7 @@ public class IngredientService {
                 .purchasedAt(request.purchasedAt())
                 .expiresAt(request.expiresAt())
                 .notes(normalizeNotes(request.notes()))
+                .ingredientPicture(pictureFilename)
                 .build();
 
         return toResponse(ingredientRepository.save(ingredient));
@@ -56,12 +99,27 @@ public class IngredientService {
         validateDates(request.purchasedAt(), request.expiresAt());
 
         Ingredient ingredient = findIngredient(householdId, ingredientId);
+        MultipartFile image = request.image();
+        if (image != null && !image.isEmpty()) {
+            uploadIngredientImage(image);
+            ingredient.setIngredientPicture(image.getOriginalFilename());
+        }
+
         ingredient.setName(request.name().trim());
         ingredient.setPurchasedAt(request.purchasedAt());
         ingredient.setExpiresAt(request.expiresAt());
         ingredient.setNotes(normalizeNotes(request.notes()));
 
         return toResponse(ingredientRepository.save(ingredient));
+    }
+
+    private void uploadIngredientImage(MultipartFile image) {
+        try {
+            byte[] imgByte = image.getBytes();
+            minioService.uploadFile(image.getOriginalFilename(), imgByte, bucketName);
+        } catch (IOException ex) {
+            throw new ApiException("Could not read image file", HttpStatus.BAD_REQUEST);
+        }
     }
 
     @Transactional
@@ -91,6 +149,13 @@ public class IngredientService {
     }
 
     private IngredientResponse toResponse(Ingredient ingredient) {
+        byte[] ingredientImage = null;
+        if (ingredient.getIngredientPicture() != null) {
+            try {
+                ingredientImage = minioService.obtainFile(ingredient.getIngredientPicture(), bucketName);
+            } catch (ErrorResponseException ignored) {
+            }
+        }
         return new IngredientResponse(
                 ingredient.getId(),
                 ingredient.getHouseholdId(),
@@ -99,6 +164,8 @@ public class IngredientService {
                 ingredient.getExpiresAt(),
                 ingredient.getNotes(),
                 ingredient.getCreatedAt(),
-                ingredient.getUpdatedAt());
+                ingredient.getUpdatedAt(),
+                ingredientImage
+                );
     }
 }
