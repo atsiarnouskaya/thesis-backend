@@ -16,7 +16,7 @@ import java.util.function.Function;
 public class JwtService {
 
     private static final String SECRET = "5367566859703373367639792F423F452848284D6251655468576D5A71347437";
-    private static final long expiryMs = 3600000000L;
+    private static final long expiryMs = 36000000L;
 
     public String generateToken(User user) {
         return createToken(user.getEmail(), user.getUsername());

@@ -1,8 +1,8 @@
 package com.thesis.fridge.userProfile;
 
-import com.thesis.fridge.auth.entities.User;
 import com.thesis.fridge.auth.service.UserInfoDetails;
 import com.thesis.fridge.core.MinioService;
+import io.minio.errors.ErrorResponseException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +24,7 @@ public class UserProfileController {
     private String bucketName;
 
     @GetMapping("/me")
-    public ResponseEntity<UserProfileResponseDto> getCurrentUser(@AuthenticationPrincipal UserInfoDetails user) {
+    public ResponseEntity<UserProfileResponseDto> getCurrentUser(@AuthenticationPrincipal UserInfoDetails user) throws ErrorResponseException {
         return ResponseEntity.ok(userProfileService.getCurrentUser(user));
     }
 
