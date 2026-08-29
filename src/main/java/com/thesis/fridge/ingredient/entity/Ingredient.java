@@ -1,5 +1,6 @@
 package com.thesis.fridge.ingredient.entity;
 
+import com.thesis.fridge.ingredient.IngredientStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -30,6 +31,13 @@ public class Ingredient {
 
     @Column(name = "purchased_at", nullable = false)
     private LocalDate purchasedAt;
+
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private IngredientStatus status;
+
+    @Column(name = "status_changed_date")
+    private LocalDate statusChangedDate;
 
     @Column(name = "expires_at", nullable = false)
     private LocalDate expiresAt;

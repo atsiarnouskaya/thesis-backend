@@ -1,5 +1,6 @@
 package com.thesis.fridge.ingredient.controller;
 
+import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
 import com.thesis.fridge.ingredient.dto.CreateIngredientRequest;
 import com.thesis.fridge.ingredient.dto.IngredientResponse;
@@ -7,12 +8,16 @@ import com.thesis.fridge.ingredient.dto.UpdateIngredientRequest;
 import com.thesis.fridge.ingredient.service.IngredientService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -70,5 +75,26 @@ public class IngredientController {
             @PathVariable UUID ingredientId) {
         ingredientService.delete(householdId, ingredientId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/consume/{ingredientId}")
+    public ResponseEntity<IngredientResponse> userConsumedIngredient(@RequestParam LocalDate consumeDate,
+                                                                     @PathVariable UUID householdId,
+                                                                     @PathVariable UUID ingredientId) {
+        return ResponseEntity.ok(ingredientService.consumeIngredient(consumeDate, householdId, ingredientId));
+    }
+
+    @PatchMapping("/discard/{ingredientId}")
+    public ResponseEntity<IngredientResponse> userDiscardIngredient(@RequestParam LocalDate discardDate,
+                                                                     @PathVariable UUID householdId,
+                                                                     @PathVariable UUID ingredientId) {
+        return ResponseEntity.ok(ingredientService.discardIngredient(discardDate, householdId, ingredientId));
+    }
+
+    @GetMapping("/filtered")
+    public ResponseEntity<Page<IngredientResponse>> getIngredientsFiltered(@PathVariable UUID householdId,
+                                                                           @RequestParam IngredientStatus status,
+                                                                           Pageable pageable) {
+        return ResponseEntity.ok(ingredientService.getIngredientsFiltered(householdId, status, pageable));
     }
 }

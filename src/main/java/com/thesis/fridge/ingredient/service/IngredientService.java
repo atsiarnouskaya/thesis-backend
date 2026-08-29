@@ -4,6 +4,7 @@ import com.thesis.fridge.barcode.BarcodeImageDecoder;
 import com.thesis.fridge.core.ApiException;
 import com.thesis.fridge.core.MinioService;
 import com.thesis.fridge.household.service.HouseholdService;
+import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
 import com.thesis.fridge.ingredient.dto.CreateIngredientRequest;
 import com.thesis.fridge.ingredient.dto.IngredientResponse;
@@ -13,13 +14,17 @@ import com.thesis.fridge.ingredient.repository.IngredientRepository;
 import com.thesis.fridge.openfoodfacts.OpenFoodFactsService;
 import io.minio.errors.ErrorResponseException;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -88,8 +93,9 @@ public class IngredientService {
                 .expiresAt(request.expiresAt())
                 .notes(normalizeNotes(request.notes()))
                 .ingredientPicture(pictureFilename)
+                .status(IngredientStatus.PURCHASED)
                 .build();
-
+        checkExpiresAtAndSetStatus(ingredient);
         return toResponse(ingredientRepository.save(ingredient));
     }
 
@@ -108,9 +114,16 @@ public class IngredientService {
         ingredient.setName(request.name().trim());
         ingredient.setPurchasedAt(request.purchasedAt());
         ingredient.setExpiresAt(request.expiresAt());
+        checkExpiresAtAndSetStatus(ingredient);
         ingredient.setNotes(normalizeNotes(request.notes()));
 
         return toResponse(ingredientRepository.save(ingredient));
+    }
+
+    private void checkExpiresAtAndSetStatus(Ingredient ingredient) {
+        if (ingredient.getExpiresAt().isBefore(LocalDate.now()) && ingredient.getStatus().equals(IngredientStatus.PURCHASED)) {
+            ingredient.setStatus(IngredientStatus.EXPIRED);
+        }
     }
 
     private void uploadIngredientImage(MultipartFile image) {
@@ -127,6 +140,37 @@ public class IngredientService {
         householdService.assertMembership(householdId);
         Ingredient ingredient = findIngredient(householdId, ingredientId);
         ingredientRepository.delete(ingredient);
+    }
+
+    public IngredientResponse consumeIngredient(LocalDate consumeDate, UUID householdId, UUID ingredientId) {
+        householdService.assertMembership(householdId);
+        Ingredient ingredient = findIngredient(householdId, ingredientId);
+        if (ingredient.getStatus().equals(IngredientStatus.CONSUMED) || ingredient.getStatus().equals(IngredientStatus.DISCARD)) {
+            throw new ApiException("Ingredient already consumed or discarded", HttpStatus.BAD_REQUEST);
+        }
+        ingredient.setStatus(IngredientStatus.CONSUMED);
+        ingredient.setStatusChangedDate(consumeDate);
+        ingredientRepository.save(ingredient);
+        return toResponse(ingredient);
+    }
+
+    public IngredientResponse discardIngredient(LocalDate discardDate, UUID householdId, UUID ingredientId) {
+        householdService.assertMembership(householdId);
+        Ingredient ingredient = findIngredient(householdId, ingredientId);
+        if (ingredient.getStatus().equals(IngredientStatus.CONSUMED) || ingredient.getStatus().equals(IngredientStatus.DISCARD)) {
+            throw new ApiException("Ingredient already consumed or discarded", HttpStatus.BAD_REQUEST);
+        }
+        ingredient.setStatus(IngredientStatus.DISCARD);
+        ingredient.setStatusChangedDate(discardDate);
+        ingredientRepository.save(ingredient);
+        return toResponse(ingredient);
+    }
+
+    public Page<IngredientResponse> getIngredientsFiltered(UUID householdId, IngredientStatus status, Pageable pageable) {
+        householdService.assertMembership(householdId);
+        Page<Ingredient> ingredients = ingredientRepository.findAllByStatus(status, pageable);
+
+        return ingredients.map(this::toResponse);
     }
 
     private Ingredient findIngredient(UUID householdId, UUID ingredientId) {

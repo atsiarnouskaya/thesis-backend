@@ -1,6 +1,9 @@
 package com.thesis.fridge.ingredient.repository;
 
+import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.entity.Ingredient;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -12,4 +15,6 @@ public interface IngredientRepository extends JpaRepository<Ingredient, UUID> {
     List<Ingredient> findByHouseholdIdOrderByExpiresAtAscNameAsc(UUID householdId);
 
     Optional<Ingredient> findByIdAndHouseholdId(UUID id, UUID householdId);
+
+    Page<Ingredient> findAllByStatus(IngredientStatus status, Pageable pageable);
 }
