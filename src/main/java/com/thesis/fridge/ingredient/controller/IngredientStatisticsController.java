@@ -1,6 +1,8 @@
 package com.thesis.fridge.ingredient.controller;
 
 import com.thesis.fridge.core.Enums.Granularity;
+import com.thesis.fridge.ingredient.IngredientStatus;
+import com.thesis.fridge.ingredient.dto.IngredientNameCountDto;
 import com.thesis.fridge.ingredient.dto.IngredientStatsDto;
 import com.thesis.fridge.ingredient.service.IngredientsStatisticsService;
 import lombok.RequiredArgsConstructor;
@@ -19,10 +21,19 @@ public class IngredientStatisticsController {
 
     @GetMapping
     public ResponseEntity<IngredientStatsDto> getStatistics(@PathVariable UUID householdId,
-                                                                  @RequestParam Granularity granularity,
-                                                                  @RequestParam(required = false) LocalDate startTime,
-                                                                  @RequestParam(required = false) LocalDate endTime,
-                                                                  @RequestParam(required = false) String ingredientName) {
+                                                              @RequestParam Granularity granularity,
+                                                              @RequestParam(required = false) LocalDate startTime,
+                                                              @RequestParam(required = false) LocalDate endTime,
+                                                              @RequestParam(required = false) String ingredientName) {
         return ResponseEntity.ok(ingredientsStatisticsService.getStatistics(householdId, granularity, startTime, endTime, ingredientName));
+    }
+
+    @GetMapping("/status")
+    public ResponseEntity<List<IngredientNameCountDto>> countProductsByStatus(@PathVariable UUID householdId,
+                                                                              @RequestParam(required = false) LocalDate startTime,
+                                                                              @RequestParam(required = false) LocalDate endTime,
+                                                                              @RequestParam IngredientStatus status,
+                                                                              @RequestParam(required = false) Integer limit) {
+        return ResponseEntity.ok(ingredientsStatisticsService.statsByProductStatus(startTime, endTime, householdId, status, limit));
     }
 }

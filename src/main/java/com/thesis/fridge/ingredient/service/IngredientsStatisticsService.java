@@ -2,6 +2,8 @@ package com.thesis.fridge.ingredient.service;
 
 import com.thesis.fridge.core.Enums.Granularity;
 import com.thesis.fridge.household.service.HouseholdService;
+import com.thesis.fridge.ingredient.IngredientStatus;
+import com.thesis.fridge.ingredient.dto.IngredientNameCountDto;
 import com.thesis.fridge.ingredient.dto.IngredientStatsDto;
 import com.thesis.fridge.ingredient.entity.Ingredient;
 import com.thesis.fridge.ingredient.repository.IngredientRepository;
@@ -59,6 +61,19 @@ public class IngredientsStatisticsService {
                     ingredientStatsDto.setPeriodEnd(ingredientStatsDto.getPeriodStart().plusWeeks(1));
                     return ingredientStatsDto;
                 }).toList();
+    }
+
+    public List<IngredientNameCountDto> statsByProductStatus(LocalDate startDate, LocalDate endDate, UUID householdId, IngredientStatus status, Integer limit) {
+        householdService.assertMembership(householdId);
+        Ingredient theOldestIngredient = ingredientRepository.findTop1ByHouseholdIdOrderByPurchasedAtAsc(householdId);
+
+        if (limit == null) limit = 10;
+        if (startDate == null) startDate = LocalDate.now();
+        if (endDate == null) endDate = theOldestIngredient.getPurchasedAt();
+
+        return ingredientStatisticsRepository
+                .countIngredientsByStatusAndByPeriodStartAndPeriodEnd(startDate, endDate, householdId, status.name(), limit);
+
     }
 
     //najczesciej spozywane produkty

@@ -1,5 +1,6 @@
 package com.thesis.fridge.ingredient.repository;
 
+import com.thesis.fridge.ingredient.dto.IngredientNameCountDto;
 import com.thesis.fridge.ingredient.dto.IngredientStatsDto;
 import com.thesis.fridge.ingredient.entity.Ingredient;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -67,4 +68,23 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                                                                            @Param("endDate") LocalDate endDate,
                                                                            @Param("householdId") UUID householdId,
                                                                            @Param("ingredientName") String ingredientName);
+
+  @NativeQuery(
+          value =
+                  """
+                  SELECT i.name as ingredientName,
+                         count(i.id) as ingredientCount
+                  FROM ingredients i
+                  WHERE (i.purchased_at <= :startDate AND i.purchased_at >= :endDate)
+                  AND i.household_id = :householdId
+                  AND i.status = :status
+                  GROUP BY ingredientName
+                  ORDER BY ingredientCount DESC
+                  LIMIT :limit;
+                  """)
+  List<IngredientNameCountDto> countIngredientsByStatusAndByPeriodStartAndPeriodEnd(@Param("startDate") LocalDate startDate,
+                                                                                    @Param("endDate") LocalDate endDate,
+                                                                                    @Param("householdId") UUID householdId,
+                                                                                    @Param("status") String status,
+                                                                                    @Param("limit") Integer limit);
 }
