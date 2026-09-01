@@ -1,4 +1,4 @@
-package main.java.com.thesis.fridge.auth.controller;
+package com.thesis.fridge.auth.controller;
 
 import com.thesis.fridge.auth.entities.User;
 import com.thesis.fridge.auth.dtos.AuthRequest;

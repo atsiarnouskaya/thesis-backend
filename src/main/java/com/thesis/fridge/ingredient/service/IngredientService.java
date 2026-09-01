@@ -168,7 +168,7 @@ public class IngredientService {
 
     public Page<IngredientResponse> getIngredientsFiltered(UUID householdId, IngredientStatus status, Pageable pageable) {
         householdService.assertMembership(householdId);
-        Page<Ingredient> ingredients = ingredientRepository.findAllByStatus(status, pageable);
+        Page<Ingredient> ingredients = ingredientRepository.findAllByStatusAndHouseholdIdOrderByExpiresAtAsc(status, householdId, pageable);
 
         return ingredients.map(this::toResponse);
     }

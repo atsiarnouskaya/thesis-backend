@@ -16,5 +16,7 @@ public interface IngredientRepository extends JpaRepository<Ingredient, UUID> {
 
     Optional<Ingredient> findByIdAndHouseholdId(UUID id, UUID householdId);
 
-    Page<Ingredient> findAllByStatus(IngredientStatus status, Pageable pageable);
+    Page<Ingredient> findAllByStatusAndHouseholdIdOrderByExpiresAtAsc(IngredientStatus status, UUID householdId, Pageable pageable);
+
+    Ingredient findTop1ByHouseholdIdOrderByPurchasedAtAsc(UUID householdId);
 }
