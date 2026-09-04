@@ -5,6 +5,7 @@ import com.thesis.fridge.household.service.HouseholdService;
 import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.dto.IngredientNameCountDto;
 import com.thesis.fridge.ingredient.dto.IngredientStatsDto;
+import com.thesis.fridge.ingredient.dto.InterPurchaseIntervalDto;
 import com.thesis.fridge.ingredient.entity.Ingredient;
 import com.thesis.fridge.ingredient.repository.IngredientRepository;
 import com.thesis.fridge.ingredient.repository.IngredientStatisticsRepository;
@@ -12,8 +13,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.UUID;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+
 
 @Service
 @RequiredArgsConstructor
@@ -25,8 +27,8 @@ public class IngredientsStatisticsService {
     public IngredientStatsDto getStatistics(UUID householdId, Granularity granularity, LocalDate startDate, LocalDate endDate, String ingredientName) {
         householdService.assertMembership(householdId);
         Ingredient theOldestIngredient = ingredientRepository.findTop1ByHouseholdIdOrderByPurchasedAtAsc(householdId);
-        if (startDate == null) startDate = LocalDate.now();
-        if (endDate == null) endDate = theOldestIngredient.getPurchasedAt();
+        if (startDate == null) startDate = theOldestIngredient.getPurchasedAt();
+        if (endDate == null) endDate = LocalDate.now();
         List<IngredientStatsDto.IngredientStatsRow> result = countIngredientsByGranularityBetweenDates(granularity, startDate, endDate, householdId, ingredientName);
 
         return IngredientStatsDto.builder().data(result).firstProductDate(endDate).build();
@@ -76,7 +78,51 @@ public class IngredientsStatisticsService {
 
     }
 
-    //najczesciej spozywane produkty
-    //najczesciej wyrzucane produkty
-    //Odstępy między zakupami (inter-purchase interval)
+    public List<InterPurchaseIntervalDto> getInterPurchaseIntervalForIngrInHousehold(LocalDate startDate, LocalDate endDate, UUID householdId) {
+        householdService.assertMembership(householdId);
+        Ingredient theOldestIngredient = ingredientRepository.findTop1ByHouseholdIdOrderByPurchasedAtAsc(householdId);
+
+        if (startDate == null) startDate = theOldestIngredient.getPurchasedAt();
+        if (endDate == null) endDate = LocalDate.now();
+
+        List<Ingredient> ingredients = ingredientRepository.getByHouseholdIdBetweenDates(startDate, endDate, householdId);
+        Set<InterPurchaseIntervalDto> result = new HashSet<>();
+        LocalDate finalStartDate = startDate;
+        LocalDate finalEndDate = endDate;
+    ingredients.forEach(
+        i -> {
+          System.out.println(i.getName());
+          result.add(countInterPurchaseInterval(finalStartDate, finalEndDate, i));
+        });
+
+        return result.stream().sorted(Comparator.comparing(InterPurchaseIntervalDto::getInterval)).toList();
+    }
+
+    private InterPurchaseIntervalDto countInterPurchaseInterval(LocalDate startDate, LocalDate endDate, Ingredient ingredient) {
+        List<LocalDate> ingredientPurchasedAtList = ingredientStatisticsRepository
+                .getIngredientPurchasedAtList(startDate, endDate, ingredient.getHouseholdId(), ingredient.getName());
+
+        if (ingredientPurchasedAtList.size() == 1) {
+            return InterPurchaseIntervalDto.builder()
+                    .ingredientName(ingredient.getName())
+                    .interval(0.0)
+                    .firstPurchaseDate(ingredientPurchasedAtList.getFirst())
+                    .lastPurchaseDate(ingredientPurchasedAtList.getLast())
+                    .build();
+        }
+
+        List<Long> diff = new ArrayList<>();
+
+        for (int i = 1; i < ingredientPurchasedAtList.size(); i++) {
+            long daysBetween = ChronoUnit.DAYS.between(ingredientPurchasedAtList.get(i), ingredientPurchasedAtList.get(i - 1));
+            diff.add(daysBetween);
+        }
+
+        return InterPurchaseIntervalDto.builder()
+                .ingredientName(ingredient.getName())
+                .interval(diff.stream().mapToDouble(a -> a).average().getAsDouble())
+                .firstPurchaseDate(ingredientPurchasedAtList.getFirst())
+                .lastPurchaseDate(ingredientPurchasedAtList.getLast())
+                .build();
+    }
 }

@@ -4,6 +4,7 @@ import com.thesis.fridge.core.Enums.Granularity;
 import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.dto.IngredientNameCountDto;
 import com.thesis.fridge.ingredient.dto.IngredientStatsDto;
+import com.thesis.fridge.ingredient.dto.InterPurchaseIntervalDto;
 import com.thesis.fridge.ingredient.service.IngredientsStatisticsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
@@ -35,5 +37,13 @@ public class IngredientStatisticsController {
                                                                               @RequestParam IngredientStatus status,
                                                                               @RequestParam(required = false) Integer limit) {
         return ResponseEntity.ok(ingredientsStatisticsService.statsByProductStatus(startTime, endTime, householdId, status, limit));
+    }
+
+    @GetMapping("/inter-purchase")
+    public ResponseEntity<List<InterPurchaseIntervalDto>> interPurchaseInterval(@PathVariable UUID householdId,
+                                                                               @RequestParam(required = false) LocalDate startTime,
+                                                                               @RequestParam(required = false) LocalDate endTime) {
+
+        return ResponseEntity.ok(ingredientsStatisticsService.getInterPurchaseIntervalForIngrInHousehold(startTime, endTime, householdId));
     }
 }

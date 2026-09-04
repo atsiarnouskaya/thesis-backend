@@ -5,7 +5,10 @@ import com.thesis.fridge.ingredient.entity.Ingredient;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.NativeQuery;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,4 +22,16 @@ public interface IngredientRepository extends JpaRepository<Ingredient, UUID> {
     Page<Ingredient> findAllByStatusAndHouseholdIdOrderByExpiresAtAsc(IngredientStatus status, UUID householdId, Pageable pageable);
 
     Ingredient findTop1ByHouseholdIdOrderByPurchasedAtAsc(UUID householdId);
+
+    @NativeQuery(
+            value =
+                    """
+                    SELECT i.*
+                    FROM ingredients i
+                    WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
+                    AND i.household_id = :householdId;
+                    """)
+    List<Ingredient> getByHouseholdIdBetweenDates(@Param("startDate") LocalDate startDate,
+                                                  @Param("endDate") LocalDate endDate,
+                                                  @Param("householdId") UUID householdId);
 }

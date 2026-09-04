@@ -22,7 +22,7 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                          count(i.id) as ingredientCount,
                          CAST(DATE_TRUNC('month', i.purchased_at) AS date) as periodStart
                   FROM ingredients i
-                  WHERE (i.purchased_at <= :startDate AND i.purchased_at >= :endDate)
+                  WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
                   AND i.household_id = :householdId
                   AND (:ingredientName IS NULL OR :ingredientName = i.name)
                   GROUP BY DATE_TRUNC('month', i.purchased_at), ingredientName
@@ -58,7 +58,7 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                          count(i.id) as ingredientCount,
                          CAST(DATE_TRUNC('week', i.purchased_at) AS date) as periodStart
                   FROM ingredients i
-                  WHERE (i.purchased_at <= :startDate AND i.purchased_at >= :endDate)
+                  WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
                   AND i.household_id = :householdId
                   AND (:ingredientName IS NULL OR :ingredientName = i.name)
                   GROUP BY DATE_TRUNC('week', i.purchased_at), ingredientName
@@ -87,4 +87,19 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                                                                                     @Param("householdId") UUID householdId,
                                                                                     @Param("status") String status,
                                                                                     @Param("limit") Integer limit);
+
+  @NativeQuery(
+          value =
+                  """
+                  SELECT i.purchased_at
+                  FROM ingredients i
+                  WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
+                  AND i.household_id = :householdId
+                  AND i.name = :ingredientName
+                  ORDER BY i.purchased_at DESC;
+                  """)
+  List<LocalDate> getIngredientPurchasedAtList(@Param("startDate") LocalDate startDate,
+                                                            @Param("endDate") LocalDate endDate,
+                                                            @Param("householdId") UUID householdId,
+                                                            @Param("ingredientName") String ingredientName);
 }
