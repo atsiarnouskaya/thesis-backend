@@ -118,9 +118,18 @@ public class IngredientsStatisticsService {
             diff.add(daysBetween);
         }
 
+        List<Long> diffSorted = diff.stream().sorted(Long::compare).toList();
+        long median;
+        int halfElements = diffSorted.size() / 2;
+        if (diffSorted.size() % 2 == 0) {
+            median = (diffSorted.get(halfElements - 1) + diffSorted.get(halfElements)) / 2;
+        } else {
+            median = diffSorted.get(halfElements);
+        }
+
         return InterPurchaseIntervalDto.builder()
                 .ingredientName(ingredient.getName())
-                .interval(diff.stream().mapToDouble(a -> a).average().getAsDouble())
+                .interval(median)
                 .firstPurchaseDate(ingredientPurchasedAtList.getFirst())
                 .lastPurchaseDate(ingredientPurchasedAtList.getLast())
                 .build();
