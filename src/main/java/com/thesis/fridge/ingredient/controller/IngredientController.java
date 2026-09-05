@@ -2,13 +2,11 @@ package com.thesis.fridge.ingredient.controller;
 
 import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
-import com.thesis.fridge.ingredient.dto.CreateIngredientRequest;
 import com.thesis.fridge.ingredient.dto.IngredientResponse;
-import com.thesis.fridge.ingredient.dto.UpdateIngredientRequest;
+import com.thesis.fridge.ingredient.dto.IngredientActionRequest;
 import com.thesis.fridge.ingredient.service.IngredientService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -57,7 +55,7 @@ public class IngredientController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<IngredientResponse> create(
             @PathVariable UUID householdId,
-            @Valid @ModelAttribute CreateIngredientRequest request) {
+            @Valid @ModelAttribute IngredientActionRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ingredientService.create(householdId, request));
     }
 
@@ -65,7 +63,7 @@ public class IngredientController {
     public ResponseEntity<IngredientResponse> update(
             @PathVariable UUID householdId,
             @PathVariable UUID ingredientId,
-            @Valid @ModelAttribute UpdateIngredientRequest request) {
+            @Valid @ModelAttribute IngredientActionRequest request) {
         return ResponseEntity.ok(ingredientService.update(householdId, ingredientId, request));
     }
 

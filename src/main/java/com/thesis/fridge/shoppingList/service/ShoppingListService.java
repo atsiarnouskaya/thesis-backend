@@ -16,7 +16,7 @@ public class ShoppingListService {
     private final MongoTemplate mongoTemplate;
 
     public List<ShoppingListResponse> getAllShoppingLists(UUID householdId, Pageable pageable) {
-
+        return List.of();
     }
 }
 

@@ -6,15 +6,13 @@ import com.thesis.fridge.core.MinioService;
 import com.thesis.fridge.household.service.HouseholdService;
 import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
-import com.thesis.fridge.ingredient.dto.CreateIngredientRequest;
 import com.thesis.fridge.ingredient.dto.IngredientResponse;
-import com.thesis.fridge.ingredient.dto.UpdateIngredientRequest;
+import com.thesis.fridge.ingredient.dto.IngredientActionRequest;
 import com.thesis.fridge.ingredient.entity.Ingredient;
 import com.thesis.fridge.ingredient.repository.IngredientRepository;
 import com.thesis.fridge.openfoodfacts.OpenFoodFactsService;
 import io.minio.errors.ErrorResponseException;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -76,7 +74,7 @@ public class IngredientService {
     }
 
     @Transactional
-    public IngredientResponse create(UUID householdId, CreateIngredientRequest request) {
+    public IngredientResponse create(UUID householdId, IngredientActionRequest request) {
         householdService.assertMembership(householdId);
         validateDates(request.purchasedAt(), request.expiresAt());
         MultipartFile image = request.image();
@@ -89,6 +87,7 @@ public class IngredientService {
         Ingredient ingredient = Ingredient.builder()
                 .householdId(householdId)
                 .name(request.name().trim())
+                .quantity(request.quantity())
                 .purchasedAt(request.purchasedAt())
                 .expiresAt(request.expiresAt())
                 .notes(normalizeNotes(request.notes()))
@@ -100,7 +99,7 @@ public class IngredientService {
     }
 
     @Transactional
-    public IngredientResponse update(UUID householdId, UUID ingredientId, UpdateIngredientRequest request) {
+    public IngredientResponse update(UUID householdId, UUID ingredientId, IngredientActionRequest request) {
         householdService.assertMembership(householdId);
         validateDates(request.purchasedAt(), request.expiresAt());
 
@@ -114,6 +113,7 @@ public class IngredientService {
         ingredient.setName(request.name().trim());
         ingredient.setPurchasedAt(request.purchasedAt());
         ingredient.setExpiresAt(request.expiresAt());
+        ingredient.setQuantity(request.quantity());
         checkExpiresAtAndSetStatus(ingredient);
         ingredient.setNotes(normalizeNotes(request.notes()));
 
@@ -204,6 +204,7 @@ public class IngredientService {
                 ingredient.getId(),
                 ingredient.getHouseholdId(),
                 ingredient.getName(),
+                ingredient.getQuantity(),
                 ingredient.getPurchasedAt(),
                 ingredient.getExpiresAt(),
                 ingredient.getNotes(),

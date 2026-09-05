@@ -29,6 +29,9 @@ public class Ingredient {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "quantity")
+    private Integer quantity;
+
     @Column(name = "purchased_at", nullable = false)
     private LocalDate purchasedAt;
 

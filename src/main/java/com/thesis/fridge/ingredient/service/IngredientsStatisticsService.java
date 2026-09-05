@@ -9,6 +9,7 @@ import com.thesis.fridge.ingredient.dto.InterPurchaseIntervalDto;
 import com.thesis.fridge.ingredient.entity.Ingredient;
 import com.thesis.fridge.ingredient.repository.IngredientRepository;
 import com.thesis.fridge.ingredient.repository.IngredientStatisticsRepository;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -31,7 +32,7 @@ public class IngredientsStatisticsService {
         if (endDate == null) endDate = LocalDate.now();
         List<IngredientStatsDto.IngredientStatsRow> result = countIngredientsByGranularityBetweenDates(granularity, startDate, endDate, householdId, ingredientName);
 
-        return IngredientStatsDto.builder().data(result).firstProductDate(endDate).build();
+        return IngredientStatsDto.builder().data(result).firstProductDate(startDate).build();
     }
 
     private List<IngredientStatsDto.IngredientStatsRow> countIngredientsByGranularityBetweenDates(Granularity granularity, LocalDate startDate, LocalDate endDate, UUID householdId, String ingredientName) {
@@ -94,7 +95,7 @@ public class IngredientsStatisticsService {
           result.add(countInterPurchaseInterval(finalStartDate, finalEndDate, i));
         });
 
-        return result.stream().sorted(Comparator.comparing(InterPurchaseIntervalDto::getInterval)).toList();
+        return result.stream().filter(Objects::nonNull).sorted(Comparator.comparing(InterPurchaseIntervalDto::getInterval)).toList();
     }
 
     private InterPurchaseIntervalDto countInterPurchaseInterval(LocalDate startDate, LocalDate endDate, Ingredient ingredient) {
@@ -102,18 +103,14 @@ public class IngredientsStatisticsService {
                 .getIngredientPurchasedAtList(startDate, endDate, ingredient.getHouseholdId(), ingredient.getName());
 
         if (ingredientPurchasedAtList.size() == 1) {
-            return InterPurchaseIntervalDto.builder()
-                    .ingredientName(ingredient.getName())
-                    .interval(0.0)
-                    .firstPurchaseDate(ingredientPurchasedAtList.getFirst())
-                    .lastPurchaseDate(ingredientPurchasedAtList.getLast())
-                    .build();
+            return null;
         }
 
         List<Long> diff = new ArrayList<>();
 
         for (int i = 1; i < ingredientPurchasedAtList.size(); i++) {
             long daysBetween = ChronoUnit.DAYS.between(ingredientPurchasedAtList.get(i), ingredientPurchasedAtList.get(i - 1));
+
             diff.add(daysBetween);
         }
 
@@ -129,8 +126,8 @@ public class IngredientsStatisticsService {
         return InterPurchaseIntervalDto.builder()
                 .ingredientName(ingredient.getName())
                 .interval(median)
-                .firstPurchaseDate(ingredientPurchasedAtList.getFirst())
-                .lastPurchaseDate(ingredientPurchasedAtList.getLast())
+                .firstPurchaseDate(ingredientPurchasedAtList.getLast())
+                .lastPurchaseDate(ingredientPurchasedAtList.getFirst())
                 .build();
     }
 }

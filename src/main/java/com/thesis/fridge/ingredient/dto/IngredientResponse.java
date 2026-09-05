@@ -8,6 +8,7 @@ public record IngredientResponse(
         UUID id,
         UUID householdId,
         String name,
+        Integer quantity,
         LocalDate purchasedAt,
         LocalDate expiresAt,
         String notes,
