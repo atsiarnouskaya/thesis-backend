@@ -91,7 +91,6 @@ public class IngredientsStatisticsService {
         LocalDate finalEndDate = endDate;
     ingredients.forEach(
         i -> {
-          System.out.println(i.getName());
           result.add(countInterPurchaseInterval(finalStartDate, finalEndDate, i));
         });
 
