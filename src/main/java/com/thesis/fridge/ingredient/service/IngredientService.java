@@ -166,6 +166,13 @@ public class IngredientService {
         return toResponse(ingredient);
     }
 
+    public List<Ingredient> getIngredientListForRegression(UUID householdId) {
+        LocalDate endDate = LocalDate.now();
+        LocalDate startDate = endDate.minusMonths(6);
+
+        return ingredientRepository.getByHouseholdIdOptionalIngredientNameBetweenDates(startDate, endDate, householdId, null);
+    }
+
     public Page<IngredientResponse> getIngredientsFiltered(UUID householdId, IngredientStatus status, Pageable pageable) {
         householdService.assertMembership(householdId);
         Page<Ingredient> ingredients = ingredientRepository.findAllByStatusAndHouseholdIdOrderByExpiresAtAsc(status, householdId, pageable);

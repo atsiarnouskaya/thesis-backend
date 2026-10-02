@@ -9,7 +9,6 @@ import com.thesis.fridge.ingredient.dto.InterPurchaseIntervalDto;
 import com.thesis.fridge.ingredient.entity.Ingredient;
 import com.thesis.fridge.ingredient.repository.IngredientRepository;
 import com.thesis.fridge.ingredient.repository.IngredientStatisticsRepository;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -86,7 +85,7 @@ public class IngredientsStatisticsService {
         if (startDate == null) startDate = theOldestIngredient.getPurchasedAt();
         if (endDate == null) endDate = LocalDate.now();
 
-        List<Ingredient> ingredients = ingredientRepository.getByHouseholdIdBetweenDates(startDate, endDate, householdId);
+        List<Ingredient> ingredients = ingredientRepository.getByHouseholdIdOptionalIngredientNameBetweenDates(startDate, endDate, householdId, null);
         Set<InterPurchaseIntervalDto> result = new HashSet<>();
         LocalDate finalStartDate = startDate;
         LocalDate finalEndDate = endDate;
@@ -96,6 +95,13 @@ public class IngredientsStatisticsService {
         });
 
         return result.stream().filter(Objects::nonNull).sorted(Comparator.comparing(InterPurchaseIntervalDto::getInterval)).toList();
+    }
+
+    public double getInterPurchaseIntervalForIngredient(LocalDate startDate, LocalDate endDate, Ingredient ingredient, UUID householdId) {
+        InterPurchaseIntervalDto interPurchaseIntervalDto = countInterPurchaseInterval(startDate, endDate, ingredient);
+    System.out.println("INTERVAL " + interPurchaseIntervalDto);
+        if (interPurchaseIntervalDto == null) return 0.0;
+        return interPurchaseIntervalDto.getInterval();
     }
 
     private InterPurchaseIntervalDto countInterPurchaseInterval(LocalDate startDate, LocalDate endDate, Ingredient ingredient) {

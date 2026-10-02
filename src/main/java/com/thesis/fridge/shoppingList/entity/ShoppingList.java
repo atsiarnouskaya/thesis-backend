@@ -1,7 +1,11 @@
 package com.thesis.fridge.shoppingList.entity;
 
+import com.thesis.fridge.shoppingList.ShoppingListItem;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -10,13 +14,16 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Document
+@Document(collection = "shopping_lists")
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ShoppingList {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    private String id;
+
     private String shoppingListName;
     private String shoppingListDescription;
     private UUID householdId;
@@ -25,11 +32,5 @@ public class ShoppingList {
     @UpdateTimestamp
     private LocalDateTime modifiedAt;
     private List<ShoppingListItem> products;
-
-    @Data
-    public static class ShoppingListItem {
-        private String name;
-        private long quantity;
-        private boolean checked;
-    }
+    private String draftId;
 }

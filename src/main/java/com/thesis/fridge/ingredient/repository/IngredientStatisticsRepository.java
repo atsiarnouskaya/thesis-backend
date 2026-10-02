@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Repository
@@ -102,4 +103,35 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                                                             @Param("endDate") LocalDate endDate,
                                                             @Param("householdId") UUID householdId,
                                                             @Param("ingredientName") String ingredientName);
+  @NativeQuery(
+          value =
+                  """
+                  SELECT count(i.*)
+                  FROM ingredients i
+                  WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
+                  AND i.household_id = :householdId
+                  AND i.name = :ingredientName
+                  GROUP BY i.name;
+                  """)
+  Double countIngredientByNameAndHousehold(@Param("startDate") LocalDate startDate,
+                                           @Param("endDate") LocalDate endDate,
+                                           @Param("householdId") UUID householdId,
+                                           @Param("ingredientName") String ingredientName);
+
+  @NativeQuery(
+          value = """
+                  SELECT count(i.*)
+                  FROM ingredients i
+                  WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
+                  AND i.household_id = :householdId
+                  AND i.name = :ingredientName
+                  AND i.status = :status
+                  GROUP BY i.name;
+                  """)
+  Double countIngredientByNameAndHouseholdAndStatus(@Param("startDate") LocalDate startDate,
+                                           @Param("endDate") LocalDate endDate,
+                                           @Param("householdId") UUID householdId,
+                                           @Param("ingredientName") String ingredientName,
+                                                    @Param("status") String status);
+
 }

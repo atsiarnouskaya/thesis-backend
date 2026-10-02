@@ -29,9 +29,12 @@ public interface IngredientRepository extends JpaRepository<Ingredient, UUID> {
                     SELECT i.*
                     FROM ingredients i
                     WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
-                    AND i.household_id = :householdId;
+                    AND i.household_id = :householdId
+                    AND (:ingredientName IS NULL OR :ingredientName = i.name);
                     """)
-    List<Ingredient> getByHouseholdIdBetweenDates(@Param("startDate") LocalDate startDate,
-                                                  @Param("endDate") LocalDate endDate,
-                                                  @Param("householdId") UUID householdId);
+    List<Ingredient> getByHouseholdIdOptionalIngredientNameBetweenDates(@Param("startDate") LocalDate startDate,
+                                                                        @Param("endDate") LocalDate endDate,
+                                                                        @Param("householdId") UUID householdId,
+                                                                        @Param("ingredientName") String ingredientName);
+
 }
