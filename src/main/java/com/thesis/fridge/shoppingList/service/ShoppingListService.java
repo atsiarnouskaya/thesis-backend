@@ -128,6 +128,7 @@ public class ShoppingListService {
                 .shoppingListName(list.getShoppingListName())
                 .shoppingListId(list.getId())
                 .items(list.getProducts())
+                .draftId(list.getDraftId())
                 .build();
     }
 
@@ -187,7 +188,6 @@ public class ShoppingListService {
     }
 
     public ShoppingListResponse acceptGeneratedList(UUID householdId, AcceptGeneratedListRequest acceptGeneratedListRequest) {
-    System.out.println("HERE 2");
         householdService.assertMembership(householdId);
 
         UUID userId = securityUtils.getCurrentUserId();

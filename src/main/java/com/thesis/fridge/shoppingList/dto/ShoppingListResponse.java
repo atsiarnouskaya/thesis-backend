@@ -12,6 +12,7 @@ import java.util.List;
 @Builder
 public class ShoppingListResponse {
     private String shoppingListId;
+    private String draftId;
     private String shoppingListName;
     private String shoppingListDescription;
     private LocalDateTime createdAt;

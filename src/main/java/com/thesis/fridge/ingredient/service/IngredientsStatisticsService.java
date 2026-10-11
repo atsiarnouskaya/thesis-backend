@@ -99,9 +99,14 @@ public class IngredientsStatisticsService {
 
     public double getInterPurchaseIntervalForIngredient(LocalDate startDate, LocalDate endDate, Ingredient ingredient, UUID householdId) {
         InterPurchaseIntervalDto interPurchaseIntervalDto = countInterPurchaseInterval(startDate, endDate, ingredient);
-    System.out.println("INTERVAL " + interPurchaseIntervalDto);
         if (interPurchaseIntervalDto == null) return 0.0;
         return interPurchaseIntervalDto.getInterval();
+    }
+
+    public double daysFromLastPurchase(Ingredient ingredient) {
+        Ingredient ingredientFromDB = ingredientStatisticsRepository.getTopByNameAndHouseholdIdOrderByCreatedAtDesc(ingredient.getName(), ingredient.getHouseholdId());
+
+        return ChronoUnit.DAYS.between(LocalDate.now(), ingredientFromDB.getPurchasedAt());
     }
 
     private InterPurchaseIntervalDto countInterPurchaseInterval(LocalDate startDate, LocalDate endDate, Ingredient ingredient) {

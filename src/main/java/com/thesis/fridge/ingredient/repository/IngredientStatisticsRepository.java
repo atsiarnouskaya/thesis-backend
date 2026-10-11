@@ -129,9 +129,11 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                   GROUP BY i.name;
                   """)
   Double countIngredientByNameAndHouseholdAndStatus(@Param("startDate") LocalDate startDate,
-                                           @Param("endDate") LocalDate endDate,
-                                           @Param("householdId") UUID householdId,
-                                           @Param("ingredientName") String ingredientName,
+                                                    @Param("endDate") LocalDate endDate,
+                                                    @Param("householdId") UUID householdId,
+                                                    @Param("ingredientName") String ingredientName,
                                                     @Param("status") String status);
+
+  Ingredient getTopByNameAndHouseholdIdOrderByCreatedAtDesc(String name, UUID householdId);
 
 }

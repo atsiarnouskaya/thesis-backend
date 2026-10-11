@@ -65,4 +65,6 @@ public class ShoppingListController {
     System.out.println("HERE");
         return ResponseEntity.ok(shoppingListService.acceptGeneratedList(householdId, acceptGeneratedListRequest));
     }
+
+
 }

@@ -6,7 +6,6 @@ import com.thesis.fridge.auth.repository.UserInfoRepository;
 import com.thesis.fridge.core.MinMax;
 import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.entity.Ingredient;
-import com.thesis.fridge.ingredient.repository.IngredientRepository;
 import com.thesis.fridge.ingredient.repository.IngredientStatisticsRepository;
 import com.thesis.fridge.ingredient.service.IngredientsStatisticsService;
 import com.thesis.fridge.shoppingList.ShoppingListItem;
@@ -102,7 +101,10 @@ public class LogisticRegressionService {
     public double getUrgencyFeature(Ingredient ingredient, UUID householdId) {
         LocalDate endDate = LocalDate.now();
         LocalDate startDate = endDate.minusMonths(6);
-        return ingredientsStatisticsService.getInterPurchaseIntervalForIngredient(startDate, endDate, ingredient, householdId);
+        double normalInterval = ingredientsStatisticsService.getInterPurchaseIntervalForIngredient(startDate, endDate, ingredient, householdId);
+        double dateFromLastPurchase = ingredientsStatisticsService.daysFromLastPurchase(ingredient);
+        double delay = dateFromLastPurchase - normalInterval;
+        return normalInterval == 0.0 ? 0.0 : delay / normalInterval;
     }
 
     public double getEfficiencyFeature(Ingredient ingredient, UUID householdId) {
