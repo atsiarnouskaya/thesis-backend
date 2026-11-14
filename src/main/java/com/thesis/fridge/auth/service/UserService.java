@@ -49,8 +49,18 @@ public class UserService implements UserDetailsService {
         }
         Role role = roleRepository.findByRole(RoleEnum.ROLE_USER).orElse(new Role(RoleEnum.ROLE_USER));
         User user = new User (registerRequest.username(), registerRequest.email(), encoder.encode(registerRequest.password()), role);
+        applyPreferences(user, registerRequest);
         repository.save(user);
         return true;
+    }
+
+    private void applyPreferences(User user, RegisterRequest registerRequest) {
+        if (registerRequest.language() != null) {
+            user.setLanguage(registerRequest.language());
+        }
+        if (registerRequest.colorTheme() != null) {
+            user.setColorTheme(registerRequest.colorTheme());
+        }
     }
 }
 
