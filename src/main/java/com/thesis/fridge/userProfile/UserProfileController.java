@@ -58,6 +58,24 @@ public class UserProfileController {
         return ResponseEntity.ok(userProfileService.updatePassword(user, request));
     }
 
+    @PatchMapping("/me/language")
+    public ResponseEntity<Void> updateLanguage(
+            @AuthenticationPrincipal UserInfoDetails user,
+            @Valid @RequestBody UpdateLanguageRequest request
+    ) {
+        userProfileService.updateLanguage(user, request);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @PatchMapping("/me/color-theme")
+    public ResponseEntity<Void> updateColorTheme(
+            @AuthenticationPrincipal UserInfoDetails user,
+            @Valid @RequestBody UpdateColorThemeRequest request
+    ) {
+        userProfileService.updateColorTheme(user, request);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
     @DeleteMapping("/me")
     public ResponseEntity<Void> deleteAccount(
             @AuthenticationPrincipal UserInfoDetails user,

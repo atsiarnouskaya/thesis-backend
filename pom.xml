@@ -138,6 +138,14 @@
 			<version>4.2.0-M1</version>
 			<scope>compile</scope>
 		</dependency>
+
+		<!-- Source: https://mvnrepository.com/artifact/net.sourceforge.tess4j/tess4j -->
+		<dependency>
+			<groupId>net.sourceforge.tess4j</groupId>
+			<artifactId>tess4j</artifactId>
+			<version>5.19.0</version>
+			<scope>compile</scope>
+		</dependency>
 	</dependencies>
 
 	<build>

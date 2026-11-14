@@ -1,6 +1,8 @@
 package com.thesis.fridge.auth.service;
 
 import com.thesis.fridge.auth.entities.User;
+import com.thesis.fridge.userProfile.ColorTheme;
+import com.thesis.fridge.userProfile.Language;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
@@ -24,6 +26,10 @@ public class UserInfoDetails implements UserDetails {
     private final List<SimpleGrantedAuthority> authorities;
     @Getter
     private final String profilePicture;
+    @Getter
+    private final Language language;
+    @Getter
+    private final ColorTheme colorTheme;
 
     public UserInfoDetails(User user) {
         this.id = user.getId();
@@ -35,6 +41,8 @@ public class UserInfoDetails implements UserDetails {
                 .map(SimpleGrantedAuthority::new)
                 .toList();
         this.profilePicture = user.getProfilePictureName();
+        this.language = user.getLanguage();
+        this.colorTheme = user.getColorTheme();
     }
 
     @Override

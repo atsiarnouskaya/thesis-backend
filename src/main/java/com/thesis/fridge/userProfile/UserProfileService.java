@@ -25,7 +25,7 @@ public class UserProfileService {
 
     public UserProfileResponseDto getCurrentUser(UserInfoDetails user) throws ErrorResponseException {
         byte[] profilePicture = user.getProfilePicture() != null ? minioService.obtainFile(user.getProfilePicture(), bucketName) : null;
-        return new UserProfileResponseDto(user.getDisplayName(), user.getEmail(), profilePicture);
+        return new UserProfileResponseDto(user.getDisplayName(), user.getEmail(), profilePicture, user.getLanguage(), user.getColorTheme());
     }
 
     public void setProfilePicture(String originalFilename, byte[] bytes, String bucketName, UserInfoDetails user) {
@@ -72,6 +72,18 @@ public class UserProfileService {
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userInfoRepository.save(user);
         return new AuthTokenResponse(jwtService.generateToken(user));
+    }
+
+    public void updateLanguage(UserInfoDetails principal, UpdateLanguageRequest request) {
+        User user = requireUserEntity(principal);
+        user.setLanguage(request.language());
+        userInfoRepository.save(user);
+    }
+
+    public void updateColorTheme(UserInfoDetails principal, UpdateColorThemeRequest request) {
+        User user = requireUserEntity(principal);
+        user.setColorTheme(request.colorTheme());
+        userInfoRepository.save(user);
     }
 
     @Transactional

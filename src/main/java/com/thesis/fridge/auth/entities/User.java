@@ -1,6 +1,8 @@
 package com.thesis.fridge.auth.entities;
 
 import com.thesis.fridge.auth.entities.Role;
+import com.thesis.fridge.userProfile.ColorTheme;
+import com.thesis.fridge.userProfile.Language;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -35,6 +37,14 @@ public class User {
 
     @Column(name="profile_picture")
     private String profilePictureName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "language")
+    private Language language;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "color_theme", nullable = false)
+    private ColorTheme colorTheme = ColorTheme.GREEN;
 
     public User(String username, String email, String password, Role role) {
         this.username = username;
