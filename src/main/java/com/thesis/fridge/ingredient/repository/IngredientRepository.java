@@ -37,4 +37,5 @@ public interface IngredientRepository extends JpaRepository<Ingredient, UUID> {
                                                                         @Param("householdId") UUID householdId,
                                                                         @Param("ingredientName") String ingredientName);
 
+    List<Ingredient> findAllByHouseholdIdAndExpiresAtBeforeAndStatus(UUID houseHoldId, LocalDate expDate, IngredientStatus ingredientStatus);
 }

@@ -4,13 +4,18 @@ import com.thesis.fridge.auth.entities.User;
 import com.thesis.fridge.auth.repository.UserInfoRepository;
 import com.thesis.fridge.auth.service.JwtService;
 import com.thesis.fridge.auth.service.UserInfoDetails;
+import com.thesis.fridge.core.ApiException;
 import com.thesis.fridge.core.MinioService;
+import com.thesis.fridge.core.SecurityUtils;
 import io.minio.errors.ErrorResponseException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +24,7 @@ public class UserProfileService {
     private final MinioService minioService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final SecurityUtils securityUtils;
 
     @Value("${spring.application.s3_user_bucket_name}")
     private String bucketName;
@@ -107,5 +113,11 @@ public class UserProfileService {
         if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
             throw new IllegalArgumentException("Invalid current password");
         }
+    }
+
+    public Language getCurrentUserLanguage() {
+        UUID userId = securityUtils.getCurrentUserId();
+        User user = userInfoRepository.findById(userId).orElseThrow(() -> new ApiException("User not found", HttpStatus.NOT_FOUND));
+        return user.getLanguage();
     }
 }

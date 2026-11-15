@@ -199,6 +199,10 @@ public class IngredientService {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    public List<Ingredient> getPurchasedIngredientWithExpDateLessThen(LocalDate expDate, UUID houseHoldId) {
+        return ingredientRepository.findAllByHouseholdIdAndExpiresAtBeforeAndStatus(houseHoldId, expDate, IngredientStatus.PURCHASED);
+    }
+
     private IngredientResponse toResponse(Ingredient ingredient) {
         byte[] ingredientImage = null;
         if (ingredient.getIngredientPicture() != null) {
