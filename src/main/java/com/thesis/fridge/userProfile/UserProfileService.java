@@ -31,7 +31,7 @@ public class UserProfileService {
 
     public UserProfileResponseDto getCurrentUser(UserInfoDetails user) throws ErrorResponseException {
         byte[] profilePicture = user.getProfilePicture() != null ? minioService.obtainFile(user.getProfilePicture(), bucketName) : null;
-        return new UserProfileResponseDto(user.getDisplayName(), user.getEmail(), profilePicture, user.getLanguage(), user.getColorTheme());
+        return new UserProfileResponseDto(user.getDisplayName(), user.getEmail(), profilePicture, user.getLanguage(), user.getColorTheme(), user.getColorMode());
     }
 
     public void setProfilePicture(String originalFilename, byte[] bytes, String bucketName, UserInfoDetails user) {
@@ -83,6 +83,12 @@ public class UserProfileService {
     public void updateLanguage(UserInfoDetails principal, UpdateLanguageRequest request) {
         User user = requireUserEntity(principal);
         user.setLanguage(request.language());
+        userInfoRepository.save(user);
+    }
+
+    public void updateColorMode(UserInfoDetails principal, UpdateColorModeRequest request) {
+        User user = requireUserEntity(principal);
+        user.setColorMode(request.colorMode());
         userInfoRepository.save(user);
     }
 

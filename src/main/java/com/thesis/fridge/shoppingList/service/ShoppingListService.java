@@ -3,6 +3,7 @@ package com.thesis.fridge.shoppingList.service;
 import com.thesis.fridge.core.ApiException;
 import com.thesis.fridge.core.MinMax;
 import com.thesis.fridge.core.SecurityUtils;
+import com.thesis.fridge.household.dtos.HouseholdResponse;
 import com.thesis.fridge.household.service.HouseholdService;
 import com.thesis.fridge.ingredient.entity.Ingredient;
 import com.thesis.fridge.ingredient.repository.IngredientRepository;
@@ -16,6 +17,7 @@ import com.thesis.fridge.shoppingList.entity.ShoppingList;
 import com.thesis.fridge.shoppingList.entity.ShoppingListDraft;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -178,6 +180,7 @@ public class ShoppingListService {
 
     private ShoppingListResponse mapToResponse(ShoppingList shoppingList) {
         return ShoppingListResponse.builder()
+                .householdId(shoppingList.getHouseholdId())
                 .shoppingListId(shoppingList.getId())
                 .shoppingListName(shoppingList.getShoppingListName())
                 .shoppingListDescription(shoppingList.getShoppingListDescription())
@@ -230,6 +233,15 @@ public class ShoppingListService {
         mongoTemplate.remove(draft);
 
         return mapToResponse(result);
+    }
+
+    public List<ShoppingListResponse> getAllUserRecipes() {
+        List<HouseholdResponse> userHouseholds = householdService.getMyHouseholds();
+        Query query = new Query();
+        Criteria criteria = Criteria.where("householdId").in(userHouseholds.stream().map(HouseholdResponse::id).toList());
+        query.addCriteria(criteria);
+        List<ShoppingList> shoppingLists = mongoTemplate.find(query, ShoppingList.class);
+        return shoppingLists.stream().map(this::mapToResponse).toList();
     }
 }
 

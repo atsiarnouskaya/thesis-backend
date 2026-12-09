@@ -1,5 +1,6 @@
 package com.thesis.fridge.shoppingList.controller;
 
+import com.thesis.fridge.recepies.RecipeDocument;
 import com.thesis.fridge.shoppingList.dto.AcceptGeneratedListRequest;
 import com.thesis.fridge.shoppingList.dto.IngredientRowForRegression;
 import com.thesis.fridge.shoppingList.dto.ShoppingListRequest;
@@ -7,6 +8,7 @@ import com.thesis.fridge.shoppingList.dto.ShoppingListResponse;
 import com.thesis.fridge.shoppingList.service.ShoppingListService;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +27,11 @@ public class ShoppingListController {
     public ResponseEntity<List<ShoppingListResponse>> getAllShoppingLists(@PathVariable UUID householdId,
                                                                           Pageable pageable) {
         return ResponseEntity.ok(shoppingListService.getAllShoppingLists(householdId, pageable));
+    }
+
+    @GetMapping("/all-shopping-lists")
+    ResponseEntity<List<ShoppingListResponse>> getAllUserShoppingLists() {
+        return ResponseEntity.ok(shoppingListService.getAllUserRecipes());
     }
 
     @GetMapping("/{shoppingListId}")

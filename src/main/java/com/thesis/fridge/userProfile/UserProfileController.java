@@ -67,6 +67,15 @@ public class UserProfileController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
+    @PatchMapping("/me/color-mode")
+    public ResponseEntity<Void> updateColorMode(
+            @AuthenticationPrincipal UserInfoDetails user,
+            @Valid @RequestBody UpdateColorModeRequest request
+    ) {
+        userProfileService.updateColorMode(user, request);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
     @PatchMapping("/me/color-theme")
     public ResponseEntity<Void> updateColorTheme(
             @AuthenticationPrincipal UserInfoDetails user,

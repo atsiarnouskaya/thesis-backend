@@ -6,6 +6,8 @@ import com.thesis.fridge.core.MinioService;
 import com.thesis.fridge.household.service.HouseholdService;
 import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
+import com.thesis.fridge.ingredient.dto.IngredientBatchCreateRequest;
+import com.thesis.fridge.ingredient.dto.IngredientCreateItemRequest;
 import com.thesis.fridge.ingredient.dto.IngredientResponse;
 import com.thesis.fridge.ingredient.dto.IngredientActionRequest;
 import com.thesis.fridge.ingredient.entity.Ingredient;
@@ -38,6 +40,8 @@ public class IngredientService {
 
     @Value("${spring.application.s3_user_bucket_name}")
     private String bucketName;
+
+    private static final int DEFAULT_EXPIRY_DAYS = 7;
 
     public BarcodeProductResponse lookupByBarcode(UUID householdId, String barcode) {
         householdService.assertMembership(householdId);
@@ -76,7 +80,8 @@ public class IngredientService {
     @Transactional
     public IngredientResponse create(UUID householdId, IngredientActionRequest request) {
         householdService.assertMembership(householdId);
-        validateDates(request.purchasedAt(), request.expiresAt());
+        LocalDate expiresAt = resolveExpiresAt(request.expiresAt());
+        validateDates(request.purchasedAt(), expiresAt);
         MultipartFile image = request.image();
         String pictureFilename = null;
         if (image != null && !image.isEmpty()) {
@@ -89,7 +94,7 @@ public class IngredientService {
                 .name(request.name().trim())
                 .quantity(request.quantity())
                 .purchasedAt(request.purchasedAt())
-                .expiresAt(request.expiresAt())
+                .expiresAt(expiresAt)
                 .notes(normalizeNotes(request.notes()))
                 .ingredientPicture(pictureFilename)
                 .status(IngredientStatus.PURCHASED)
@@ -99,8 +104,19 @@ public class IngredientService {
     }
 
     @Transactional
+    public List<IngredientResponse> createBatch(UUID householdId, IngredientBatchCreateRequest request) {
+        householdService.assertMembership(householdId);
+        return request.items().stream()
+                .map(item -> createFromItem(householdId, item))
+                .toList();
+    }
+
+    @Transactional
     public IngredientResponse update(UUID householdId, UUID ingredientId, IngredientActionRequest request) {
         householdService.assertMembership(householdId);
+        if (request.expiresAt() == null) {
+            throw new ApiException("Expiration date is required", HttpStatus.BAD_REQUEST);
+        }
         validateDates(request.purchasedAt(), request.expiresAt());
 
         Ingredient ingredient = findIngredient(householdId, ingredientId);
@@ -118,6 +134,27 @@ public class IngredientService {
         ingredient.setNotes(normalizeNotes(request.notes()));
 
         return toResponse(ingredientRepository.save(ingredient));
+    }
+
+    private IngredientResponse createFromItem(UUID householdId, IngredientCreateItemRequest request) {
+        LocalDate expiresAt = resolveExpiresAt(request.expiresAt());
+        validateDates(request.purchasedAt(), expiresAt);
+
+        Ingredient ingredient = Ingredient.builder()
+                .householdId(householdId)
+                .name(request.name().trim())
+                .quantity(request.quantity())
+                .purchasedAt(request.purchasedAt())
+                .expiresAt(expiresAt)
+                .notes(normalizeNotes(request.notes()))
+                .status(IngredientStatus.PURCHASED)
+                .build();
+        checkExpiresAtAndSetStatus(ingredient);
+        return toResponse(ingredientRepository.save(ingredient));
+    }
+
+    private LocalDate resolveExpiresAt(LocalDate expiresAt) {
+        return expiresAt != null ? expiresAt : LocalDate.now().plusDays(DEFAULT_EXPIRY_DAYS);
     }
 
     private void checkExpiresAtAndSetStatus(Ingredient ingredient) {

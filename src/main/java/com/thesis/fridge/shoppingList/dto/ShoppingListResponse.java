@@ -7,10 +7,12 @@ import org.bson.types.ObjectId;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Data
 @Builder
 public class ShoppingListResponse {
+    private UUID householdId;
     private String shoppingListId;
     private String draftId;
     private String shoppingListName;

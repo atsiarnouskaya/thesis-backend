@@ -1,6 +1,7 @@
 package com.thesis.fridge.auth.service;
 
 import com.thesis.fridge.auth.entities.User;
+import com.thesis.fridge.userProfile.ColorMode;
 import com.thesis.fridge.userProfile.ColorTheme;
 import com.thesis.fridge.userProfile.Language;
 import lombok.Getter;
@@ -30,6 +31,8 @@ public class UserInfoDetails implements UserDetails {
     private final Language language;
     @Getter
     private final ColorTheme colorTheme;
+    @Getter
+    private final ColorMode colorMode;
 
     public UserInfoDetails(User user) {
         this.id = user.getId();
@@ -43,6 +46,7 @@ public class UserInfoDetails implements UserDetails {
         this.profilePicture = user.getProfilePictureName();
         this.language = user.getLanguage();
         this.colorTheme = user.getColorTheme();
+        this.colorMode = user.getColorMode();
     }
 
     @Override

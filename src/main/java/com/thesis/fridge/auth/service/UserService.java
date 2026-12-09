@@ -61,6 +61,9 @@ public class UserService implements UserDetailsService {
         if (registerRequest.colorTheme() != null) {
             user.setColorTheme(registerRequest.colorTheme());
         }
+        if (registerRequest.colorMode() != null) {
+            user.setColorMode(registerRequest.colorMode());
+        }
     }
 }
 

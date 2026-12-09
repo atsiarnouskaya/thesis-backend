@@ -6,6 +6,7 @@ import com.thesis.fridge.core.ApiException;
 import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -31,6 +32,8 @@ public class OpenFoodFactsService {
                     .body(String.class);
             JsonNode product = mapper.readTree(response).get("product");
             return mapToResponse(barcode, product);
+        } catch (HttpClientErrorException.NotFound ex) {
+            throw new ApiException("Barcode not found", HttpStatus.NOT_FOUND);
         } catch (RestClientException ex) {
             throw new ApiException("Failed to connect to Open Food Facts", HttpStatus.BAD_GATEWAY);
         } catch (Exception ex) {

@@ -1,5 +1,6 @@
 package com.thesis.fridge.auth.dtos;
 
+import com.thesis.fridge.userProfile.ColorMode;
 import com.thesis.fridge.userProfile.ColorTheme;
 import com.thesis.fridge.userProfile.Language;
 import jakarta.validation.constraints.Email;
@@ -10,5 +11,6 @@ public record RegisterRequest(String username,
                               @Pattern(regexp = "^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$",
                                       message = "Please enter a valid password") String password,
                               Language language,
-                              ColorTheme colorTheme) {
+                              ColorTheme colorTheme,
+                              ColorMode colorMode) {
 }

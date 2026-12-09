@@ -12,7 +12,7 @@ public record IngredientActionRequest(
         MultipartFile image,
         Integer quantity,
         @NotNull LocalDate purchasedAt,
-        @NotNull LocalDate expiresAt,
+        LocalDate expiresAt,
         @Size(max = 2000) String notes
 ) {
 }

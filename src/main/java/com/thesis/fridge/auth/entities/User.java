@@ -1,6 +1,7 @@
 package com.thesis.fridge.auth.entities;
 
 import com.thesis.fridge.auth.entities.Role;
+import com.thesis.fridge.userProfile.ColorMode;
 import com.thesis.fridge.userProfile.ColorTheme;
 import com.thesis.fridge.userProfile.Language;
 import jakarta.persistence.*;
@@ -45,6 +46,10 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(name = "color_theme", nullable = false)
     private ColorTheme colorTheme = ColorTheme.GREEN;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "color_mode", nullable = false)
+    private ColorMode colorMode = ColorMode.SYSTEM;
 
     public User(String username, String email, String password, Role role) {
         this.username = username;

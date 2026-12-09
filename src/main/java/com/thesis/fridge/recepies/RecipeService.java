@@ -5,11 +5,14 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.genai.types.GenerateContentConfig;
 import com.thesis.fridge.AI.AIClient;
+import com.thesis.fridge.household.dtos.HouseholdResponse;
+import com.thesis.fridge.household.service.HouseholdService;
 import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.dto.IngredientResponse;
 import com.thesis.fridge.ingredient.service.IngredientService;
 import com.thesis.fridge.userProfile.UserProfileService;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,6 +30,9 @@ public class RecipeService {
     private final IngredientService ingredientService;
     private final UserProfileService userService;
     private final RecipeRepository repository;
+    private final HouseholdService householdService;
+
+
 
     public record AiRecipeRequest(String ingredientName, int amount, LocalDate expiresAt){};
     public record AiRecipeResponse(String recipeName, String recipeText, List<AiRecipeIngredientRow> ingredientRows){};
@@ -75,9 +81,7 @@ public class RecipeService {
                     Przepisy mogą zawierać produkty poza tej listy.""" + aiRecipeRequests + """
                     Odpowiedź wygeneruj w języku""" + userLanguage, config);
         ObjectMapper objectMapper = new ObjectMapper();
-        List<AiRecipeResponse> aiRecipeResponses = objectMapper.readValue(response, new TypeReference<List<AiRecipeResponse>>() {});
-        saveRecipes(aiRecipeResponses, houseHoldId);
-        return aiRecipeResponses;
+        return objectMapper.readValue(response, new TypeReference<List<AiRecipeResponse>>() {});
     }
 
     public Page<RecipeDocument> getByHousehold(UUID householdId, Pageable pageable) {
@@ -100,5 +104,10 @@ public class RecipeService {
             documents.add(rd);
         });
         repository.saveAll(documents);
+    }
+
+    public @Nullable Page<RecipeDocument> getAllUserRecipes(Pageable pageable) {
+        List<HouseholdResponse> userHouseholds = householdService.getMyHouseholds();
+        return repository.findByHouseholdIdIn(userHouseholds.stream().map(HouseholdResponse::id).toList(), pageable);
     }
 }

@@ -2,6 +2,7 @@ package com.thesis.fridge.ingredient.controller;
 
 import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
+import com.thesis.fridge.ingredient.dto.IngredientBatchCreateRequest;
 import com.thesis.fridge.ingredient.dto.IngredientResponse;
 import com.thesis.fridge.ingredient.dto.IngredientActionRequest;
 import com.thesis.fridge.ingredient.service.IngredientService;
@@ -57,6 +58,13 @@ public class IngredientController {
             @PathVariable UUID householdId,
             @Valid @ModelAttribute IngredientActionRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ingredientService.create(householdId, request));
+    }
+
+    @PostMapping(value = "/batch", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<IngredientResponse>> createBatch(
+            @PathVariable UUID householdId,
+            @Valid @RequestBody IngredientBatchCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ingredientService.createBatch(householdId, request));
     }
 
     @PutMapping(value = "/{ingredientId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

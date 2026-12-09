@@ -33,6 +33,11 @@ public class RecipeController {
         return ResponseEntity.ok(recipeService.getByHousehold(householdId, pageable));
     }
 
+    @GetMapping("/all-recipes")
+    ResponseEntity<Page<RecipeDocument>> getAllUserRecipes(Pageable pageable) {
+        return ResponseEntity.ok(recipeService.getAllUserRecipes(pageable));
+    }
+
     @GetMapping("/recipe/{recipeId}")
     ResponseEntity<RecipeDocument> getRecipe(@PathVariable String recipeId) {
         return ResponseEntity.ok(recipeService.getByID(recipeId));

@@ -36,3 +36,6 @@ logging:
     org:
       springframework:
         web: DEBUG
+
+ocr:
+  provider: ${OCR_PROVIDER}
