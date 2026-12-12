@@ -9,6 +9,7 @@ import java.util.List;
 public class LogisticRegressionModel {
     @Getter
     private double[] weights;
+    @Getter
     private double bias;
     private final double learningRate;
 
@@ -24,10 +25,10 @@ public class LogisticRegressionModel {
         this.costHistory = new ArrayList<>();
     }
 
-    public LogisticRegressionModel(double learningRate, double[] weights) {
+    public LogisticRegressionModel(double learningRate, double[] weights, double bias) {
         this.learningRate = learningRate;
         this.iterations = 1000;
-        this.bias = 0.0;
+        this.bias = bias;
         this.weights = weights;
         this.costHistory = new ArrayList<>();
     }

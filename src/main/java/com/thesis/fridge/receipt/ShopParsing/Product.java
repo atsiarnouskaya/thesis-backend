@@ -1,7 +1,6 @@
 package com.thesis.fridge.receipt.ShopParsing;
 
-import java.math.BigDecimal;
-
-public  record Product(
+public record Product(
         String name,
-        Double quantity) {}
+        Double quantity,
+        String purchaseDate) {}

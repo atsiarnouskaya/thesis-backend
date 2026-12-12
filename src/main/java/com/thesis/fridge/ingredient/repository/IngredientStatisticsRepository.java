@@ -92,7 +92,7 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
   @NativeQuery(
           value =
                   """
-                  SELECT i.purchased_at
+                  SELECT DISTINCT i.purchased_at
                   FROM ingredients i
                   WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
                   AND i.household_id = :householdId
@@ -134,6 +134,6 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                                                     @Param("ingredientName") String ingredientName,
                                                     @Param("status") String status);
 
-  Ingredient getTopByNameAndHouseholdIdOrderByCreatedAtDesc(String name, UUID householdId);
+  Ingredient getTopByNameAndHouseholdIdOrderByPurchasedAtDesc(String name, UUID householdId);
 
 }

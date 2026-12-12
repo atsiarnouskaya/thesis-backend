@@ -46,18 +46,25 @@ public class LogisticRegressionService {
     public List<ShoppingListItem> fit(Set<IngredientRowForRegression> data, UUID userId) {
         LogisticRegressionWeights userWeights = getUserLogisticRegressionModel(userId);
         LogisticRegressionModel model = new LogisticRegressionModel(0.001,
-                new double[] {userWeights.getWeightRoutine(), userWeights.getWeightExpDate(), userWeights.getWeightUrgency(), userWeights.getWeightEfficiency()});
+                new double[] {userWeights.getWeightRoutine(), userWeights.getWeightExpDate(), userWeights.getWeightUrgency(), userWeights.getWeightEfficiency()},
+                userWeights.getBias());
 
 
         Set<ShoppingListItem> result = new HashSet<>();
         for (IngredientRowForRegression ingredientRow : data) {
             double probability = model.predictOne(ingredientRow.getFeatures());
-            if (probability >= 0.5) {
-                result.add(new ShoppingListItem(ingredientRow.getName(), 0, false));
-            }
+            result.add(new ShoppingListItem(ingredientRow.getName(), 0, false, probability));
         }
-
-        return result.stream().toList();
+        double probabilityMean = result
+                .stream()
+                .reduce(
+                        Double.parseDouble("0.0"),
+                        (partialProbability,r) -> (partialProbability + r.getProbability()),
+                        Double::sum)
+                / result.size();
+        // tolerance: with equal probabilities the mean may be minimally higher due to rounding
+        double threshold = probabilityMean - 1e-9;
+        return result.stream().filter(r -> r.getProbability() >= threshold).toList();
     }
 
     @Async
@@ -65,7 +72,8 @@ public class LogisticRegressionService {
     public void updateWeights(UUID userId, List<IngredientRowForRegression> data ) {
         LogisticRegressionWeights userWeights = getUserLogisticRegressionModel(userId);
         LogisticRegressionModel model = new LogisticRegressionModel(0.001,
-                new double[] {userWeights.getWeightRoutine(), userWeights.getWeightExpDate(), userWeights.getWeightUrgency(), userWeights.getWeightEfficiency()});
+                new double[] {userWeights.getWeightRoutine(), userWeights.getWeightExpDate(), userWeights.getWeightUrgency(), userWeights.getWeightEfficiency()},
+                userWeights.getBias());
 
         model.updateWeights(data.stream().toList());
 
@@ -74,11 +82,16 @@ public class LogisticRegressionService {
         userWeights.setWeightExpDate(updatedWeights[1]);
         userWeights.setWeightUrgency(updatedWeights[2]);
         userWeights.setWeightEfficiency(updatedWeights[3]);
+        userWeights.setBias(model.getBias());
         logisticRegressionRepository.save(userWeights);
     }
 
     public double normalizeFeature(double feature, MinMax featureMinMax) {
-        return (feature - featureMinMax.getMin()) / (featureMinMax.getMax() - featureMinMax.getMin());
+        double range = featureMinMax.getMax() - featureMinMax.getMin();
+        if (range == 0) {
+            return 0.0;
+        }
+        return (feature - featureMinMax.getMin()) / range;
     }
 
     public double getRoutineFeature(Ingredient ingredient, UUID householdId) {

@@ -25,11 +25,13 @@ public class LogisticRegressionWeights {
     private double weightUrgency;
     private double weightExpDate;
     private double weightEfficiency;
+    private double bias;
 
     public void setDefaultWeights() {
         this.weightRoutine = 0.30;
         this.weightUrgency = 0.30;
         this.weightExpDate = 0.15;
         this.weightEfficiency = 0.25;
+        this.bias = 0.0;
     }
 }

@@ -1,6 +1,5 @@
 package com.thesis.fridge.receipt.ocr.configuration;
 
-import com.google.genai.Client;
 import com.thesis.fridge.AI.AIClient;
 import com.thesis.fridge.receipt.ocr.Services.GeminiOcrService;
 import com.thesis.fridge.receipt.ocr.Services.OcrService;
@@ -18,9 +17,9 @@ public class OcrConfiguration {
         return new GeminiOcrService(client);
     }
 
-  @Bean
-  @ConditionalOnProperty(name="ocr.provider", havingValue = "paddle", matchIfMissing = true)
-  public OcrService paddleOcrService() {
+    @Bean
+    @ConditionalOnProperty(name="ocr.provider", havingValue = "paddle", matchIfMissing = true)
+    public OcrService paddleOcrService() {
         return new PaddleOcrService();
     }
 }

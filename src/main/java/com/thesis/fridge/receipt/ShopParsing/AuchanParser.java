@@ -1,37 +1,21 @@
 package com.thesis.fridge.receipt.ShopParsing;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class AuchanParser implements ShopParser{
+public class AuchanParser implements ShopParser {
+    // Line 1: "SER GOUDA 700361C"  (name + article code + VAT letter)
+    // Line 2: "0,896 x4,99 4,47C"  (qty x unit price total)
+    private static final Pattern PATTERN = Pattern.compile(
+            "^[^\\p{L}\\r\\n]*" +                                         // leading OCR junk like ")"
+                    "(?!SUMA|PTU|SPRZEDA|ReWtym|[^\\r\\n]*KAUCJA)" +      // skip summaries, recycling fee, deposits
+                    "(?<name>[^\\r\\n]+?)" +
+                    "(?:[ \\t]+\\d{3,}[A-F]?)?[ \\t]*\\R[ \\t]*" +       // optional article code, line break
+                    "(?<qty>\\d+(?:[.,]\\d+)?)[ \\t]*[xX\\u00D7*][ \\t]*\\d+[.,]\\d{2}",
+            Pattern.MULTILINE | Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
     @Override
     public List<Product> parseTheReceipt(List<String> receiptText) {
-        Pattern auchanPattern = Pattern.compile(
-                "^[^\\p{L}\\r\\n]*(?!SUMA|PTU|SPRZEDA)" +                 // мусор вроде ")"
-                        "(?<name>[^\\r\\n]+?)" +                                   // название
-                        "(?:[ \\t]*(?<code>\\d{5,6})(?<codeVat>[A-F])?)?" +        // код + буква НДС (опц.)
-                        "\\s+" +                                                   // <-- допускаем перевод строки
-                        "(?<qty>\\d+(?:[.,]\\d+)?)[ \\t]*[xX\\u00D7*][ \\t]*" +    // количество
-                        "(?<unit>\\d+[.,]\\d{2})" +                                // цена за ед.
-                        "(?:[ \\t]+(?<total>\\d+[.,]\\d{2})[ \\t]*(?<vat>[A-F])" + // нормальная сумма + НДС
-                        "|[ \\t]+\\S*)?" +                                         // ...или обрезанный мусор
-                        "[ \\t]*$",
-                Pattern.MULTILINE | Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-
-
-        String text = String.join("\n", receiptText);
-        Matcher m = auchanPattern.matcher(text);
-
-        List<Product> results = new ArrayList<>();
-        while (m.find()) {
-                results.add(
-                        new Product(
-                                m.group(1) == null ? null : m.group(1).trim(),
-                                m.group(4) == null ? null : Double.parseDouble(m.group(4).replace(',', '.'))));
-        }
-        return results;
+        return extract(PATTERN, receiptText);
     }
 }

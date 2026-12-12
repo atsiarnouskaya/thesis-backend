@@ -66,6 +66,7 @@ public class ShoppingListController {
         return ResponseEntity.ok(shoppingListService.createShoppingListDraft(householdId, shoppingListRequest));
     }
 
+
     @PostMapping("/acceptGeneratedList")
     public ResponseEntity<ShoppingListResponse> acceptGeneratedList(@PathVariable UUID householdId,
                                                                     @RequestBody AcceptGeneratedListRequest acceptGeneratedListRequest) {
