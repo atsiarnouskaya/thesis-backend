@@ -1,0 +1,2 @@
+ALTER TABLE logistic_regression_weights
+    ADD COLUMN bias DOUBLE PRECISION NOT NULL DEFAULT 0;
