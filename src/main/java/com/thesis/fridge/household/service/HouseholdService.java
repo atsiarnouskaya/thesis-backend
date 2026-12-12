@@ -14,14 +14,21 @@ import com.thesis.fridge.household.entities.Household;
 import com.thesis.fridge.household.entities.HouseholdJoinRequest;
 import com.thesis.fridge.household.entities.HouseholdMember;
 import com.thesis.fridge.household.entities.Invitation;
+import com.thesis.fridge.recepies.RecipeDocument;
+import com.thesis.fridge.shoppingList.entity.ShoppingList;
+import com.thesis.fridge.shoppingList.entity.ShoppingListDraft;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -35,6 +42,7 @@ public class HouseholdService {
     private final UserInfoRepository userRepository;
     private final SecurityUtils securityUtils;
     private final InvitationService invitationService;
+    private final MongoTemplate mongoTemplate;
     private final Logger logger = LoggerFactory.getLogger(HouseholdService.class);
 
     public HouseholdResponse getUserHousehold(UUID id) {
@@ -69,6 +77,28 @@ public class HouseholdService {
         household.setDescription(normalizeDescription(request.description()));
         householdRepository.save(household);
         return toResponse(household, MemberRole.OWNER);
+    }
+
+
+    @Transactional
+    public void delete(UUID householdId) {
+        assertOwner(householdId);
+        Household household = householdRepository.findById(householdId)
+                .orElseThrow(() -> new ApiException("No household found", HttpStatus.NOT_FOUND));
+        // SQL first: if it fails nothing is lost, and if MongoDB fails the transaction rolls back
+        householdRepository.delete(household);
+        householdRepository.flush();
+
+        Query byHousehold = new Query(Criteria.where("householdId").is(householdId));
+        List<String> draftIds = mongoTemplate.find(byHousehold, ShoppingList.class).stream()
+                .map(ShoppingList::getDraftId)
+                .filter(Objects::nonNull)
+                .toList();
+        if (!draftIds.isEmpty()) {
+            mongoTemplate.remove(new Query(Criteria.where("id").in(draftIds)), ShoppingListDraft.class);
+        }
+        mongoTemplate.remove(byHousehold, ShoppingList.class);
+        mongoTemplate.remove(byHousehold, RecipeDocument.class);
     }
 
     public InvitationResponse regenerateInvitation(UUID householdId) {

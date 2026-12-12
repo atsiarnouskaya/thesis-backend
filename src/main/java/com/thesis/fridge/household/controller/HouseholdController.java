@@ -72,6 +72,12 @@ public class HouseholdController {
         return ResponseEntity.ok(householdService.update(id, request));
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        householdService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/regenerate-invitation/{id}")
     public ResponseEntity<InvitationResponse> regenerateInvitation(@PathVariable UUID id) {
         return ResponseEntity.ok(householdService.regenerateInvitation(id));

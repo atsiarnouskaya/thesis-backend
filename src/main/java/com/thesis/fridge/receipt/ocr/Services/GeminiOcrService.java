@@ -24,7 +24,8 @@ public class GeminiOcrService implements  OcrService {
                         "type", "OBJECT",
                         "properties", Map.of(
                                 "productName", Map.of("type", "STRING"),
-                                "productQuantity", Map.of("type", "STRING")))
+                                "productQuantity", Map.of("type", "STRING"),
+                                "purchasedAt", Map.of("type", "STRING")))
         );
 
         GenerateContentConfig config = GenerateContentConfig.builder()
@@ -33,7 +34,7 @@ public class GeminiOcrService implements  OcrService {
                 .build();
         Content content = Content.fromParts(
                 Part.fromBytes(file.getBytes(), file.getContentType()),
-                Part.fromText("Find products in this receipt. Parse it to obtain products with its amount")
+                Part.fromText("Find products in this receipt. Parse it to obtain products with its amount. Find a date of purchasing.")
         );
         return client.parseReceipt(config, content);
     }
