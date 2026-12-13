@@ -11,7 +11,7 @@ Part of a bachelor's thesis project, which also includes a React Native (Expo) m
 - **Households (shared fridges):** create and edit a household, invite people with a QR code or invite code, handle join requests (accept or reject), and list members with their roles.
 - **Ingredients:** create, read, update and delete products, with photos, quantity, purchase and expiry dates, and notes. Products can be marked as *consumed* or *discarded*, filtered, and added in batches.
 - **Barcode scanning:** decodes barcodes from images (ZXing, OpenCV) and looks up products in the **Open Food Facts** API.
-- **Receipt OCR:** reads text from receipt photos with a choice of provider (**PaddleOCR** through the Python service, or **Google Gemini**). Shop-specific parsers handle Biedronka, Lidl, Kaufland and Auchan receipts, and the products found can be added to a household.
+- **Receipt OCR:** reads text from receipt photos with a choice of provider (**PaddleOCR** through the Python service, or **Google Gemini**). Shop-specific parsers handle Biedronka, Lidl, Kaufland, Auchan and POLOmarket receipts, and the products found can be added to a household.
 - **AI recipes:** generates recipe proposals from the products in the fridge with Google Gemini, and saves recipes.
 - **Shopping lists:** create, read, update and delete lists. Lists can also be generated automatically with a **logistic regression** model trained on purchase history.
 - **Statistics:** product counts over time, a breakdown by status (consumed or wasted), and the intervals between purchases.

@@ -4,5 +4,6 @@ public enum Shop {
     BIEDRONKA,
     LIDL,
     KAUFLAND,
-    AUCHAN
+    AUCHAN,
+    POLO
 }

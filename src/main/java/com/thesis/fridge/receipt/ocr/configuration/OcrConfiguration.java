@@ -1,6 +1,7 @@
 package com.thesis.fridge.receipt.ocr.configuration;
 
 import com.thesis.fridge.AI.AIClient;
+import com.thesis.fridge.receipt.ShopParsing.ShopParserFactory;
 import com.thesis.fridge.receipt.ocr.Services.GeminiOcrService;
 import com.thesis.fridge.receipt.ocr.Services.OcrService;
 import com.thesis.fridge.receipt.ocr.Services.PaddleOcrService;
@@ -13,8 +14,8 @@ public class OcrConfiguration {
 
     @Bean
     @ConditionalOnProperty(name="ocr.provider", havingValue = "gemini")
-    public OcrService geminiOcrService(AIClient client) {
-        return new GeminiOcrService(client);
+    public OcrService geminiOcrService(AIClient client, ShopParserFactory shopParserFactory) {
+        return new GeminiOcrService(client, shopParserFactory);
     }
 
     @Bean

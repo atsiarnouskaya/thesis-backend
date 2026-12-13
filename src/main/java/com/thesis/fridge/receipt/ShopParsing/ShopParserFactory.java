@@ -20,6 +20,9 @@ public class ShopParserFactory {
             case KAUFLAND -> {
                 return new KauflandParser();
             }
+            case POLO -> {
+                return new PoloParser();
+            }
             default -> {
                 throw new ApiException("This shop is not supported", HttpStatus.NOT_FOUND);
             }
