@@ -2,6 +2,7 @@ package com.thesis.fridge.ingredient.controller;
 
 import com.thesis.fridge.core.Enums.Granularity;
 import com.thesis.fridge.ingredient.IngredientStatus;
+import com.thesis.fridge.ingredient.dto.FridgeStatsDto;
 import com.thesis.fridge.ingredient.dto.IngredientNameCountDto;
 import com.thesis.fridge.ingredient.dto.IngredientStatsDto;
 import com.thesis.fridge.ingredient.dto.InterPurchaseIntervalDto;
@@ -28,6 +29,11 @@ public class IngredientStatisticsController {
                                                               @RequestParam(required = false) LocalDate endTime,
                                                               @RequestParam(required = false) String ingredientName) {
         return ResponseEntity.ok(ingredientsStatisticsService.getStatistics(householdId, granularity, startTime, endTime, ingredientName));
+    }
+
+    @GetMapping("/fridgeStats")
+    public ResponseEntity<FridgeStatsDto> getFridgeStats(@PathVariable UUID householdId) {
+        return ResponseEntity.ok(ingredientsStatisticsService.getFridgeStats(householdId));
     }
 
     @GetMapping("/status")

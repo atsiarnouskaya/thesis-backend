@@ -4,6 +4,7 @@ import com.thesis.fridge.core.Enums.Granularity;
 import com.thesis.fridge.household.service.HouseholdService;
 import com.thesis.fridge.ingredient.IngredientStatus;
 import com.thesis.fridge.ingredient.ProductAliasNormalizer;
+import com.thesis.fridge.ingredient.dto.FridgeStatsDto;
 import com.thesis.fridge.ingredient.dto.IngredientNameCountDto;
 import com.thesis.fridge.ingredient.dto.IngredientStatsDto;
 import com.thesis.fridge.ingredient.dto.InterPurchaseIntervalDto;
@@ -21,9 +22,20 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class IngredientsStatisticsService {
+    private static final int FRESH_AFTER_DAYS = 7;
+    private static final int EXPIRING_SOON_DAYS = 3;
+
     private final IngredientStatisticsRepository ingredientStatisticsRepository;
     private final HouseholdService householdService;
     private final IngredientRepository ingredientRepository;
+
+    public FridgeStatsDto getFridgeStats(UUID householdId) {
+        householdService.assertMembership(householdId);
+        LocalDate today = LocalDate.now();
+
+        return ingredientStatisticsRepository.countFridgeStats(
+                householdId, today, today.plusDays(EXPIRING_SOON_DAYS), today.plusDays(FRESH_AFTER_DAYS));
+    }
 
     public IngredientStatsDto getStatistics(UUID householdId, Granularity granularity, LocalDate startDate, LocalDate endDate, String ingredientName) {
         householdService.assertMembership(householdId);

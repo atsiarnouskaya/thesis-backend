@@ -1,5 +1,6 @@
 package com.thesis.fridge.ingredient.repository;
 
+import com.thesis.fridge.ingredient.dto.FridgeStatsDto;
 import com.thesis.fridge.ingredient.dto.IngredientNameCountDto;
 import com.thesis.fridge.ingredient.dto.IngredientStatsDto;
 import com.thesis.fridge.ingredient.entity.Ingredient;
@@ -133,6 +134,20 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                                                     @Param("householdId") UUID householdId,
                                                     @Param("alias") String alias,
                                                     @Param("status") String status);
+
+  @NativeQuery(
+          value = """
+                  SELECT count(*) FILTER (WHERE i.expires_at > :freshAfter) as fresh,
+                         count(*) FILTER (WHERE i.expires_at >= :today AND i.expires_at <= :expiringSoonUntil) as expiringSoon,
+                         count(*) FILTER (WHERE i.expires_at < :today) as expired
+                  FROM ingredients i
+                  WHERE i.household_id = :householdId
+                  AND i.status IN ('PURCHASED', 'EXPIRED');
+                  """)
+  FridgeStatsDto countFridgeStats(@Param("householdId") UUID householdId,
+                                  @Param("today") LocalDate today,
+                                  @Param("expiringSoonUntil") LocalDate expiringSoonUntil,
+                                  @Param("freshAfter") LocalDate freshAfter);
 
   Ingredient getTopByAliasAndHouseholdIdOrderByPurchasedAtDesc(String alias, UUID householdId);
 
