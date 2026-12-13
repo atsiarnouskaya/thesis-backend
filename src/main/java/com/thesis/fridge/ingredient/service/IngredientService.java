@@ -5,6 +5,7 @@ import com.thesis.fridge.core.ApiException;
 import com.thesis.fridge.core.MinioService;
 import com.thesis.fridge.household.service.HouseholdService;
 import com.thesis.fridge.ingredient.IngredientStatus;
+import com.thesis.fridge.ingredient.ProductAliasNormalizer;
 import com.thesis.fridge.ingredient.dto.BarcodeProductResponse;
 import com.thesis.fridge.ingredient.dto.IngredientBatchCreateRequest;
 import com.thesis.fridge.ingredient.dto.IngredientCreateItemRequest;
@@ -92,6 +93,7 @@ public class IngredientService {
         Ingredient ingredient = Ingredient.builder()
                 .householdId(householdId)
                 .name(request.name().trim())
+                .alias(ProductAliasNormalizer.normalize(request.name()))
                 .quantity(request.quantity())
                 .purchasedAt(request.purchasedAt())
                 .expiresAt(expiresAt)
@@ -127,6 +129,7 @@ public class IngredientService {
         }
 
         ingredient.setName(request.name().trim());
+        ingredient.setAlias(ProductAliasNormalizer.normalize(request.name()));
         ingredient.setPurchasedAt(request.purchasedAt());
         ingredient.setExpiresAt(request.expiresAt());
         ingredient.setQuantity(request.quantity());
@@ -143,6 +146,7 @@ public class IngredientService {
         Ingredient ingredient = Ingredient.builder()
                 .householdId(householdId)
                 .name(request.name().trim())
+                .alias(ProductAliasNormalizer.normalize(request.name()))
                 .quantity(request.quantity())
                 .purchasedAt(request.purchasedAt())
                 .expiresAt(expiresAt)

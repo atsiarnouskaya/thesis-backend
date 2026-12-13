@@ -19,67 +19,67 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
   @NativeQuery(
           value =
                   """
-                  SELECT i.name as ingredientName,
+                  SELECT i.alias as ingredientName,
                          count(i.id) as ingredientCount,
                          CAST(DATE_TRUNC('month', i.purchased_at) AS date) as periodStart
                   FROM ingredients i
                   WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
                   AND i.household_id = :householdId
-                  AND (:ingredientName IS NULL OR :ingredientName = i.name)
-                  GROUP BY DATE_TRUNC('month', i.purchased_at), ingredientName
+                  AND (:alias IS NULL OR :alias = i.alias)
+                  GROUP BY DATE_TRUNC('month', i.purchased_at), i.alias
                   ORDER BY ingredientCount DESC;
                   """)
   List<IngredientStatsDto.IngredientStatsRow> countIngredientsMonthlyByPeriodStartAndPeriodEnd(@Param("startDate") LocalDate startDate,
                                                                             @Param("endDate") LocalDate endDate,
                                                                             @Param("householdId") UUID householdId,
-                                                                            @Param("ingredientName") String ingredientName);
+                                                                            @Param("alias") String alias);
 
   @NativeQuery(
           value =
                   """
-                  SELECT i.name as ingredientName,
+                  SELECT i.alias as ingredientName,
                          count(i.id) as ingredientCount,
                          CAST(DATE_TRUNC('year', i.purchased_at) AS date) as periodStart
                   FROM ingredients i
                   WHERE (i.purchased_at <= :startDate AND i.purchased_at >= :endDate)
                   AND i.household_id = :householdId
-                  AND (:ingredientName IS NULL OR :ingredientName = i.name)
-                  GROUP BY DATE_TRUNC('year', i.purchased_at), ingredientName
+                  AND (:alias IS NULL OR :alias = i.alias)
+                  GROUP BY DATE_TRUNC('year', i.purchased_at), i.alias
                   ORDER BY ingredientCount DESC;
                   """)
   List<IngredientStatsDto.IngredientStatsRow> countIngredientsYearlyByPeriodStartAndPeriodEnd(@Param("startDate") LocalDate startDate,
                                                                            @Param("endDate") LocalDate endDate,
                                                                            @Param("householdId") UUID householdId,
-                                                                           @Param("ingredientName") String ingredientName);
+                                                                           @Param("alias") String alias);
 
   @NativeQuery(
           value =
                   """
-                  SELECT i.name as ingredientName,
+                  SELECT i.alias as ingredientName,
                          count(i.id) as ingredientCount,
                          CAST(DATE_TRUNC('week', i.purchased_at) AS date) as periodStart
                   FROM ingredients i
                   WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
                   AND i.household_id = :householdId
-                  AND (:ingredientName IS NULL OR :ingredientName = i.name)
-                  GROUP BY DATE_TRUNC('week', i.purchased_at), ingredientName
+                  AND (:alias IS NULL OR :alias = i.alias)
+                  GROUP BY DATE_TRUNC('week', i.purchased_at), i.alias
                   ORDER BY ingredientCount DESC;
                   """)
   List<IngredientStatsDto.IngredientStatsRow> countIngredientsWeeklyByPeriodStartAndPeriodEnd(@Param("startDate") LocalDate startDate,
                                                                            @Param("endDate") LocalDate endDate,
                                                                            @Param("householdId") UUID householdId,
-                                                                           @Param("ingredientName") String ingredientName);
+                                                                           @Param("alias") String alias);
 
   @NativeQuery(
           value =
                   """
-                  SELECT i.name as ingredientName,
+                  SELECT i.alias as ingredientName,
                          count(i.id) as ingredientCount
                   FROM ingredients i
                   WHERE (i.purchased_at <= :startDate AND i.purchased_at >= :endDate)
                   AND i.household_id = :householdId
                   AND i.status = :status
-                  GROUP BY ingredientName
+                  GROUP BY i.alias
                   ORDER BY ingredientCount DESC
                   LIMIT :limit;
                   """)
@@ -96,13 +96,13 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                   FROM ingredients i
                   WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
                   AND i.household_id = :householdId
-                  AND i.name = :ingredientName
+                  AND i.alias = :alias
                   ORDER BY i.purchased_at DESC;
                   """)
   List<LocalDate> getIngredientPurchasedAtList(@Param("startDate") LocalDate startDate,
                                                             @Param("endDate") LocalDate endDate,
                                                             @Param("householdId") UUID householdId,
-                                                            @Param("ingredientName") String ingredientName);
+                                                            @Param("alias") String alias);
   @NativeQuery(
           value =
                   """
@@ -110,13 +110,13 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                   FROM ingredients i
                   WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
                   AND i.household_id = :householdId
-                  AND i.name = :ingredientName
-                  GROUP BY i.name;
+                  AND i.alias = :alias
+                  GROUP BY i.alias;
                   """)
-  Double countIngredientByNameAndHousehold(@Param("startDate") LocalDate startDate,
+  Double countIngredientByAliasAndHousehold(@Param("startDate") LocalDate startDate,
                                            @Param("endDate") LocalDate endDate,
                                            @Param("householdId") UUID householdId,
-                                           @Param("ingredientName") String ingredientName);
+                                           @Param("alias") String alias);
 
   @NativeQuery(
           value = """
@@ -124,16 +124,16 @@ public interface IngredientStatisticsRepository extends JpaRepository<Ingredient
                   FROM ingredients i
                   WHERE (i.purchased_at >= :startDate AND i.purchased_at <= :endDate)
                   AND i.household_id = :householdId
-                  AND i.name = :ingredientName
+                  AND i.alias = :alias
                   AND i.status = :status
-                  GROUP BY i.name;
+                  GROUP BY i.alias;
                   """)
-  Double countIngredientByNameAndHouseholdAndStatus(@Param("startDate") LocalDate startDate,
+  Double countIngredientByAliasAndHouseholdAndStatus(@Param("startDate") LocalDate startDate,
                                                     @Param("endDate") LocalDate endDate,
                                                     @Param("householdId") UUID householdId,
-                                                    @Param("ingredientName") String ingredientName,
+                                                    @Param("alias") String alias,
                                                     @Param("status") String status);
 
-  Ingredient getTopByNameAndHouseholdIdOrderByPurchasedAtDesc(String name, UUID householdId);
+  Ingredient getTopByAliasAndHouseholdIdOrderByPurchasedAtDesc(String alias, UUID householdId);
 
 }

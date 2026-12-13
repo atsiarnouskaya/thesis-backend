@@ -3,6 +3,7 @@ package com.thesis.fridge.ingredient.service;
 import com.thesis.fridge.core.Enums.Granularity;
 import com.thesis.fridge.household.service.HouseholdService;
 import com.thesis.fridge.ingredient.IngredientStatus;
+import com.thesis.fridge.ingredient.ProductAliasNormalizer;
 import com.thesis.fridge.ingredient.dto.IngredientNameCountDto;
 import com.thesis.fridge.ingredient.dto.IngredientStatsDto;
 import com.thesis.fridge.ingredient.dto.InterPurchaseIntervalDto;
@@ -29,7 +30,7 @@ public class IngredientsStatisticsService {
         Ingredient theOldestIngredient = ingredientRepository.findTop1ByHouseholdIdOrderByPurchasedAtAsc(householdId);
         if (startDate == null) startDate = theOldestIngredient.getPurchasedAt();
         if (endDate == null) endDate = LocalDate.now();
-        List<IngredientStatsDto.IngredientStatsRow> result = countIngredientsByGranularityBetweenDates(granularity, startDate, endDate, householdId, ingredientName);
+        List<IngredientStatsDto.IngredientStatsRow> result = countIngredientsByGranularityBetweenDates(granularity, startDate, endDate, householdId, ProductAliasNormalizer.normalize(ingredientName));
 
         return IngredientStatsDto.builder().data(result).firstProductDate(startDate).build();
     }
@@ -104,14 +105,14 @@ public class IngredientsStatisticsService {
     }
 
     public double daysFromLastPurchase(Ingredient ingredient) {
-        Ingredient ingredientFromDB = ingredientStatisticsRepository.getTopByNameAndHouseholdIdOrderByPurchasedAtDesc(ingredient.getName(), ingredient.getHouseholdId());
+        Ingredient ingredientFromDB = ingredientStatisticsRepository.getTopByAliasAndHouseholdIdOrderByPurchasedAtDesc(ingredient.getAlias(), ingredient.getHouseholdId());
 
         return ChronoUnit.DAYS.between(ingredientFromDB.getPurchasedAt(), LocalDate.now());
     }
 
     private InterPurchaseIntervalDto countInterPurchaseInterval(LocalDate startDate, LocalDate endDate, Ingredient ingredient) {
         List<LocalDate> ingredientPurchasedAtList = ingredientStatisticsRepository
-                .getIngredientPurchasedAtList(startDate, endDate, ingredient.getHouseholdId(), ingredient.getName());
+                .getIngredientPurchasedAtList(startDate, endDate, ingredient.getHouseholdId(), ingredient.getAlias());
 
         if (ingredientPurchasedAtList.size() == 1) {
             return null;
@@ -135,7 +136,7 @@ public class IngredientsStatisticsService {
         }
 
         return InterPurchaseIntervalDto.builder()
-                .ingredientName(ingredient.getName())
+                .ingredientName(ingredient.getAlias())
                 .interval(median)
                 .firstPurchaseDate(ingredientPurchasedAtList.getLast())
                 .lastPurchaseDate(ingredientPurchasedAtList.getFirst())

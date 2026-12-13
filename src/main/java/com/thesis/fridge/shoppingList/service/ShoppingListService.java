@@ -142,18 +142,18 @@ public class ShoppingListService {
         MinMax urgencyFeatureMinMax = new MinMax(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY);
         MinMax efficiencyFeatureMinMax = new MinMax(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY);
 
-        // one row per product name, not per purchased item
-        Map<String, List<Ingredient>> ingredientsByName = new LinkedHashMap<>();
+        // one row per product alias, not per purchased item
+        Map<String, List<Ingredient>> ingredientsByAlias = new LinkedHashMap<>();
         for (Ingredient ingredient : ingredients) {
-            ingredientsByName.computeIfAbsent(ingredient.getName(), name -> new ArrayList<>()).add(ingredient);
+            ingredientsByAlias.computeIfAbsent(ingredient.getAlias(), alias -> new ArrayList<>()).add(ingredient);
         }
 
-        for (List<Ingredient> sameNameIngredients : ingredientsByName.values()) {
-            // the other features depend only on the product name, so any item of the group will do
-            Ingredient ingredient = sameNameIngredients.getFirst();
+        for (List<Ingredient> sameAliasIngredients : ingredientsByAlias.values()) {
+            // the other features depend only on the product alias, so any item of the group will do
+            Ingredient ingredient = sameAliasIngredients.getFirst();
             double[] features = new double[4];
             features[0] = getFeatureAndUpdateMinMaxValues(ingredient, householdId, routineFeatureMinMax, logisticRegressionService::getRoutineFeature);
-            features[1] = getFeatureAndUpdateMinMaxValues(ingredient, householdId, expDateFeatureMinMax, (i, id) -> getMaxExpDateFeature(sameNameIngredients, id));
+            features[1] = getFeatureAndUpdateMinMaxValues(ingredient, householdId, expDateFeatureMinMax, (i, id) -> getMaxExpDateFeature(sameAliasIngredients, id));
             features[2] = getFeatureAndUpdateMinMaxValues(ingredient, householdId, urgencyFeatureMinMax, logisticRegressionService::getUrgencyFeature);
             features[3] = getFeatureAndUpdateMinMaxValues(ingredient, householdId, efficiencyFeatureMinMax, logisticRegressionService::getEfficiencyFeature);
 
@@ -172,8 +172,8 @@ public class ShoppingListService {
 
 
     // 1 if at least one item of the product is about to expire
-    private double getMaxExpDateFeature(List<Ingredient> sameNameIngredients, UUID householdId) {
-        return sameNameIngredients.stream()
+    private double getMaxExpDateFeature(List<Ingredient> sameAliasIngredients, UUID householdId) {
+        return sameAliasIngredients.stream()
                 .mapToDouble(ingredient -> logisticRegressionService.getExpDateFeature(ingredient, householdId))
                 .max()
                 .orElse(0.0);

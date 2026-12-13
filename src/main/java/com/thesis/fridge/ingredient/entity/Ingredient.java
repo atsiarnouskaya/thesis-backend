@@ -29,6 +29,10 @@ public class Ingredient {
     @Column(nullable = false)
     private String name;
 
+    // normalized name, used to group products in statistics
+    @Column(nullable = false)
+    private String alias;
+
     @Column(name = "quantity")
     private Integer quantity;
 

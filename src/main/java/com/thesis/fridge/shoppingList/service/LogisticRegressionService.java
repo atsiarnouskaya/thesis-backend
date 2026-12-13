@@ -97,7 +97,7 @@ public class LogisticRegressionService {
     public double getRoutineFeature(Ingredient ingredient, UUID householdId) {
         LocalDate endDate = LocalDate.now();
         LocalDate startDate = endDate.minusMonths(6);
-        return ingredientStatisticsRepository.countIngredientByNameAndHousehold(startDate, endDate, householdId, ingredient.getName());
+        return ingredientStatisticsRepository.countIngredientByAliasAndHousehold(startDate, endDate, householdId, ingredient.getAlias());
     }
 
     public double getExpDateFeature(Ingredient ingredient, UUID householdId) {
@@ -123,8 +123,8 @@ public class LogisticRegressionService {
     public double getEfficiencyFeature(Ingredient ingredient, UUID householdId) {
         LocalDate endDate = LocalDate.now();
         LocalDate startDate = endDate.minusMonths(6);
-        Double consumed = ingredientStatisticsRepository.countIngredientByNameAndHouseholdAndStatus(startDate, endDate, householdId, ingredient.getName(), IngredientStatus.CONSUMED.name());
-        Double discarded = ingredientStatisticsRepository.countIngredientByNameAndHouseholdAndStatus(startDate, endDate, householdId, ingredient.getName(), IngredientStatus.DISCARD.name());
+        Double consumed = ingredientStatisticsRepository.countIngredientByAliasAndHouseholdAndStatus(startDate, endDate, householdId, ingredient.getAlias(), IngredientStatus.CONSUMED.name());
+        Double discarded = ingredientStatisticsRepository.countIngredientByAliasAndHouseholdAndStatus(startDate, endDate, householdId, ingredient.getAlias(), IngredientStatus.DISCARD.name());
 
         consumed = consumed == null ? 0 : consumed;
         discarded  = discarded == null ? 0 : discarded;
