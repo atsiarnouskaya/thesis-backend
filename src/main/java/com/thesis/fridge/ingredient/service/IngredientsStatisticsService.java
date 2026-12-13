@@ -22,7 +22,7 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class IngredientsStatisticsService {
-    private static final int FRESH_AFTER_DAYS = 7;
+    private static final int FRESH_AFTER_DAYS = 3;
     private static final int EXPIRING_SOON_DAYS = 3;
 
     private final IngredientStatisticsRepository ingredientStatisticsRepository;
